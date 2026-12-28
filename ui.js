@@ -9,11 +9,14 @@ import {COMMODITIES,regionPrice,regionInput,regionOutput} from './regions.js';
 import {SCENARIOS,scenarioObjectives} from './campaign.js';
                                                                                           
 import {roadLevel,roadCost,roadColour,freightVehicles,freightColour} from './transport.js';
-import {SIZE} from './navigation.js';
+import {SIZE,route,key} from './navigation.js';
 import {developmentLevel,housingCapacity,renovationCost} from './development.js';
 import {marketProfile,estimatedUnitCost,businessWarnings} from './balance.js';
-import {loadArt,artReady,isoUnproject,isoHit,drawIsometric} from './art.js';
-let engine=new Engine(),running=false,speed=1,panel='dashboard',selection                                       =null,zoom=1,panX=0,panY=0,dirty=true,query='',lastTickClock=Date.now(),lastDraw=0;
+import {loadArt,artReady,isoUnproject,isoProject} from './art.js';
+import {drawNewCity,actorPose,architectureHeight,drawCommandIcon} from './city-art.js';
+                                           
+let engine=new Engine(),running=false,speed=1,panel='dashboard',selection                                       =null,zoom=1,panX=0,panY=0,dirty=true,query='',lastTickClock=Date.now(),lastDraw=0,hoverPlot                 ;
+let actorPaths=new Map                                          (),poseCache        =new Map();
 const $=                                   (id       )=>document.getElementById(id)     ;
 const canvas=$                   ('map'),ctx=canvas.getContext('2d') ;
 const colours                      ={housing:'#7897b3',food:'#d4a75c',retail:'#83b690',supply:'#aa9280',civic:'#b39ccf',vacant:'#526361'};
@@ -21,15 +24,18 @@ const districtColours=['#6f92b2','#c5a568','#ad8e7d','#94b38f'];
 const fmt=(n       )=>'$'+(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const escape=(v        )=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ));
 const w=()=>engine.world;
+function showPanel(){const el=$('management-drawer');if(el.classList.remove)el.classList.remove('closed');if(typeof window!=='undefined'&&window.innerWidth<=760&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
 function status(s       ,error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
 function metric(label       ,value        ){return '<div class="metric"><span>'+escape(label)+'</span><b>'+escape(value)+'</b></div>'}
-function select(type                 ,id       ){selection={type,id};panel='inspect';updateTabs();renderPanel();dirty=true}
+function select(type                 ,id       ){selection={type,id};panel='inspect';showPanel();$('panel').scrollTop=0;updateTabs();renderPanel();updateQuick();dirty=true}
 function updateTabs(){document.querySelectorAll                   ('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel))}
-function setRunning(n        ){running=n;$('pause').textContent=n?'Pause':'Run';$('pause').setAttribute('aria-pressed',String(n))}
-function tick(n       ){engine.step(n);lastTickClock=Date.now();render()}
+function setRunning(n        ){running=n;dirty=true;$('pause').textContent=n?'Pause':'Run';$('pause').setAttribute('aria-pressed',String(n))}
+function tick(n       ){const old=running&&n<=5?new Map(w().citizens.map(c=>[c.id,{position:{...c.position},path:c.path.slice()}])):null;engine.step(n);actorPaths.clear();if(old){const roads=new Set(w().roads);for(const c of w().citizens){const a=old.get(c.id);if(!a||key(a.position)===key(c.position))continue;const j=a.path.findIndex(p=>key(p)===key(c.position));const path=j>=0?a.path.slice(0,j+1):route(roads,a.position,c.position);if(path.length)actorPaths.set(c.id,[a.position,...path])}}lastTickClock=Date.now();render()}
+function cameraCentre(x       ,y       ){const q=isoMode()?isoProject(x,y):{x,y};const s=canvas.width/SIZE*zoom;panX=canvas.width/2-q.x*s;panY=canvas.height/2-q.y*s;dirty=true}
+function resizeCanvas(){const rect=canvas.getBoundingClientRect();if(rect.width>0&&rect.height>0){canvas.width=Math.round(rect.width*1.4);canvas.height=Math.round(rect.height*1.4)}}
 function isoMode(){return $                   ('map-view').value==='iso'}
-function resetCamera(){zoom=1;panX=panY=0;canvas.height=isoMode()?Math.round(canvas.width*2/3):canvas.width;dirty=true}
-function replace(world      ){engine=new Engine(world);selection=null;query='';panel='dashboard';updateTabs();$                  ('seed').value=String(world.seed);setRunning(false);resetCamera();render()}
+function resetCamera(fit=false){resizeCanvas();const base=Math.min(1,canvas.height/(canvas.width*(isoMode()?43/64:1)));zoom=isoMode()&&!fit?base*1.72:base;cameraCentre(30,30);dirty=true}
+function replace(world      ){engine=new Engine(world);selection=null;query='';actorPaths.clear();hoverPlot=undefined;panel='dashboard';updateTabs();$                  ('seed').value=String(world.seed);setRunning(false);resetCamera();render()}
 function plotColour(p     ){const overlay=$                   ('overlay').value;const b=w().businesses.find(b=>b.plot===p.id&&!b.retired);
  if(overlay==='ownership')return p.owner==='player'?'#e5cb75':p.owner==='available'?'#53716c':'#46524f';
  if(overlay==='district')return districtColours[p.district] ;
@@ -38,14 +44,15 @@ function plotColour(p     ){const overlay=$                   ('overlay').value;
  if(overlay==='stock')return b?b.stock===0?'#b86f66':b.stock<10?'#c5a568':'#83b690':'#46524f';
  return colours[p.kind] ;
 }
-function draw(){dirty=false;lastDraw=Date.now();const visualTick=w().tick+(running?Math.min(.95,(lastDraw-lastTickClock)/350):0);const S=canvas.width/SIZE;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#111b20';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(S*zoom,0,0,S*zoom,panX,panY);
- if(isoMode()){drawIsometric(ctx,w(),$                   ('overlay').value,plotColour,selection?.id,$                  ('agents').checked,visualTick,$                  ('freight').checked);ctx.setTransform(1,0,0,1,0,0);return}
+function draw(){dirty=false;lastDraw=Date.now();const visualTick=w().tick+(running?Math.min(.95,(lastDraw-lastTickClock)/350):0);const S=canvas.width/SIZE;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#8d9f72';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(S*zoom,0,0,S*zoom,panX,panY);
+ if(isoMode()){poseCache=new Map();if(running){const fraction=Math.max(0,Math.min(1,(lastDraw-lastTickClock)/350));for(const [id,path] of actorPaths)poseCache.set(id,actorPose(path,fraction,lastDraw/1000))}
+ drawNewCity(ctx,w(),$                   ('overlay').value,plotColour,selection?.id,$                  ('agents').checked,visualTick,$                  ('freight').checked,poseCache,hoverPlot);ctx.setTransform(1,0,0,1,0,0);canvas.dataset.moving=String(poseCache.size);canvas.dataset.freight=String(freightVehicles(w(),visualTick).length);drawMinimap();return}
  ctx.fillStyle='#354748';ctx.fillRect(0,0,SIZE,SIZE);for(const n of w().roads){ctx.fillStyle=roadColour(w(),{x:n%SIZE,y:Math.floor(n/SIZE)},'#24343c');ctx.fillRect(n%SIZE,Math.floor(n/SIZE),1,1)}
  for(const p of w().plots){ctx.fillStyle=plotColour(p);ctx.fillRect(p.x+.1,p.y+.1,p.w-.2,p.h-.2);ctx.strokeStyle=selection?.type==='plot'&&selection.id===p.id?'#fff0a0':p.owner==='player'?'#f3d274':'#172127';ctx.lineWidth=selection?.id===p.id||p.owner==='player'?0.18:0.065;ctx.strokeRect(p.x+.1,p.y+.1,p.w-.2,p.h-.2);
  ctx.fillStyle='#14232a';ctx.font='bold 0.78px system-ui';ctx.textAlign='center';ctx.fillText(p.kind==='vacant'?'—':({housing:'H',food:'F',retail:'R',supply:'S',civic:'C'}                         )[p.kind] ,p.x+2,p.y+1.8);ctx.font='0.58px system-ui';ctx.fillText(p.id,p.x+2,p.y+2.9)}
  if($                  ('agents').checked){for(const c of w().citizens){ctx.beginPath();ctx.fillStyle=c.activity==='work'?'#a8e1af':c.activity==='shop'?'#ffe095':c.activity==='commute'||c.activity==='return'?'#c0dce6':'#b9bbc1';const offsetX=((Number(c.id.slice(1))%3)-1)*.18,offsetY=((Number(c.id.slice(1))%5)-2)*.09;ctx.arc(c.position.x+.5+offsetX,c.position.y+.5+offsetY,selection?.id===c.id?0.34:0.18,0,Math.PI*2);ctx.fill();if(selection?.id===c.id){ctx.strokeStyle='#fff0a0';ctx.lineWidth=.13;ctx.stroke();ctx.beginPath();ctx.moveTo(c.position.x+.5,c.position.y+.5);for(const p of c.path)ctx.lineTo(p.x+.5,p.y+.5);ctx.stroke()}}}
  if($                  ('freight').checked)for(const v of freightVehicles(w(),visualTick)){ctx.fillStyle=freightColour(v.kind);ctx.fillRect(v.position.x+.13,v.position.y+.28,.74,.44)}
- ctx.setTransform(1,0,0,1,0,0);
+ ctx.setTransform(1,0,0,1,0,0);drawMinimap();
 }
 function renderPanel(){
  const world=w(), el=$('panel');let html='';
@@ -86,11 +93,11 @@ function render(){
  const overlay=$                   ('overlay').value;const legend=overlay==='land'?Object.entries(colours):overlay==='district'?world.districts.map((n,i)=>[n,districtColours[i] ]):overlay==='ownership'?[['Your property','#e5cb75'],['Available','#53716c'],['Other','#46524f']]:[['Low / closed','#b86f66'],['Medium','#c5a568'],['High / full','#83b690'],['Not applicable','#46524f']];
  if($                  ('freight').checked)legend.push(['Local cargo','#f0ce76'],['Inbound cargo','#6de2eb'],['Outbound cargo','#ec9be0']);
  $('legend').innerHTML=legend.map(([l,c])=>'<span><i class="swatch" style="background:'+c+'"></i>'+escape(l)+'</span>').join('');
- renderPanel();dirty=true;
+ renderPanel();updateQuick();dirty=true;
 }
 $('pause').onclick=()=>setRunning(!running);$('step').onclick=()=>{setRunning(false);tick(1)};$('day').onclick=()=>{setRunning(false);tick(48)};$('midnight').onclick=()=>{setRunning(false);tick(48-w().tick%48)};
  document.querySelectorAll                   ('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(v=>v.classList.toggle('active',v===b))});
- document.querySelectorAll                   ('[data-panel]').forEach(b=>b.onclick=()=>{panel=b.dataset.panel ;updateTabs();renderPanel()});
+ document.querySelectorAll                   ('[data-panel]').forEach(b=>b.onclick=()=>{panel=b.dataset.panel ;showPanel();$('panel').scrollTop=0;updateTabs();renderPanel();dirty=true});
  $('map-view').onchange=()=>{resetCamera();render()};$('overlay').onchange=render;$('agents').onchange=()=>{dirty=true};$('freight').onchange=render;
  $('panel').addEventListener('focusin',e=>{if((e.target               ).closest('.manage'))setRunning(false)});
  $('panel').addEventListener('click',e=>{const b=(e.target               ).closest                   ('button');if(!b)return;if(b.dataset.action){manageAction(b.dataset.action);return}if(b.dataset.jump){panel=b.dataset.jump;updateTabs();renderPanel();return}if(b.dataset.citizen)select('citizen',b.dataset.citizen);if(b.dataset.plot)select('plot',b.dataset.plot);if(b.id==='audit'){const result=engine.audit();$('audit-result').textContent=result.length?result.join('; '):'PASS — journal and entity references reconcile';$('audit-result').className=result.length?'bad':'ok'}});
@@ -100,15 +107,26 @@ $('pause').onclick=()=>setRunning(!running);$('step').onclick=()=>{setRunning(fa
  $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([encode(w())],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='civic-ledger-day-'+(Math.floor(w().tick/48)+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);status('Save export prepared.')};
  $('import').onclick=()=>$                  ('file').click();$                  ('file').onchange=async()=>{try{const f=$                  ('file').files?.[0];if(!f)return;replace(decode(await f.text()));status('Imported '+f.name)}catch(e){status('Import rejected: '+(e         ).message,true)}finally{$                  ('file').value=''}};
  $('new').onclick=()=>{const seed=Number($                  ('seed').value);if(!Number.isInteger(seed)||seed<1||seed>4294967295){status('Seed must be 1–4294967295.',true);return}if((w().tick>0||w().plots.some(p=>p.owner==='player'))&&!confirm('Start a new world? Unsaved progress will be lost.'))return;replace(new Engine(seed).world);status('New world generated with seed '+seed)};
- function zoomAt(f       ,x=canvas.width/2,y=canvas.height/2){const old=zoom;zoom=Math.max(.8,Math.min(4,zoom*f));panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;dirty=true}
- $('zoomin').onclick=()=>zoomAt(1.25);$('zoomout').onclick=()=>zoomAt(.8);$('fit').onclick=resetCamera;
- function pixel(e                        ){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+ function zoomAt(f       ,x=canvas.width/2,y=canvas.height/2){const old=zoom;zoom=Math.max(.45,Math.min(4,zoom*f));panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;dirty=true}
+ $('zoomin').onclick=()=>zoomAt(1.25);$('zoomout').onclick=()=>zoomAt(.8);$('fit').onclick=()=>resetCamera(true);$('focus-city').onclick=()=>resetCamera();$('close-panel').onclick=()=>{const el=$('management-drawer');if(el.classList.add)el.classList.add('closed')};
+ function mapHit(x       ,y       )               {
+ const p=isoMode()?isoUnproject(x,y):{x,y};
+ if(!isoMode())return w().plots.find(s=>p.x>=s.x&&p.x<s.x+s.w&&p.y>=s.y&&p.y<s.y+s.h);
+ // Use projected building silhouette; reverse depth order avoids selecting an obscured rear building.
+ for(const s of [...w().plots].filter(a=>a.kind!=='vacant').sort((a,b)=>b.x+b.y-a.x-a.y)){const center=isoProject(s.x+2,s.y+2),dx=Math.abs(x-center.x),dy=y-center.y,h=architectureHeight(s,developmentLevel(w(),s))+.5;if(dx<1.38&&dy<.63-dx*.45&&dy> -h-.69+dx*.46)return s}
+ return w().plots.find(s=>p.x>=s.x&&p.x<s.x+s.w&&p.y>=s.y&&p.y<s.y+s.h);
+}
+function pixel(e                        ){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
  let drag                                                           =null;
  canvas.onpointerdown=e=>{if(e.button!==0)return;const p=pixel(e);drag={...p,px:panX,py:panY,moved:false};canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drag)return;const p=pixel(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>5)drag.moved=true;if(drag.moved){panX=drag.px+p.x-drag.x;panY=drag.py+p.y-drag.y;dirty=true}};
- canvas.onpointercancel=()=>{drag=null};canvas.onpointerup=e=>{if(!drag)return;const was=drag.moved;drag=null;if(was)return;const p=pixel(e),s=canvas.width/SIZE*zoom,x=(p.x-panX)/s,y=(p.y-panY)/s;const target=isoMode()?isoUnproject(x,y):{x,y};const hit=isoMode()?isoHit(w(),x,y):w().plots.find(p=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h);if(hit){select('plot',hit.id);return}if($                  ('agents').checked){const c=w().citizens.find(c=>Math.hypot(c.position.x+.5-target.x,c.position.y+.5-target.y)<.6);if(c)select('citizen',c.id)}};
+ canvas.onpointermove=e=>{if(!drag){const p=pixel(e),s=canvas.width/SIZE*zoom,hit=mapHit((p.x-panX)/s,(p.y-panY)/s);hoverPlot=hit?.id;const tip=$('map-tooltip');if(hit){const firm=w().businesses.find(b=>b.plot===hit.id&&!b.retired);tip.innerHTML=escape(firm?.name??(hit.kind==='vacant'?'Available plot':hit.kind))+'<small>'+escape(w().districts[hit.district])+' · '+escape(hit.owner)+'</small>';tip.hidden=false;if(tip.style){tip.style.left=Math.min(e.offsetX+15,canvas.getBoundingClientRect().width-155)+'px';tip.style.top=Math.max(0,e.offsetY-43)+'px'}}else tip.hidden=true;dirty=true;return}const p=pixel(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>5)drag.moved=true;if(drag.moved){panX=drag.px+p.x-drag.x;panY=drag.py+p.y-drag.y;dirty=true}};
+ canvas.onpointerleave=()=>{hoverPlot=undefined;$('map-tooltip').hidden=true;dirty=true};canvas.onpointercancel=()=>{drag=null};canvas.onpointerup=e=>{if(!drag)return;const was=drag.moved;drag=null;if(was)return;const p=pixel(e),s=canvas.width/SIZE*zoom,x=(p.x-panX)/s,y=(p.y-panY)/s;const target=isoMode()?isoUnproject(x,y):{x,y};const hit=mapHit(x,y);if(hit){select('plot',hit.id);return}if($                  ('agents').checked){const c=w().citizens.find(c=>Math.hypot(c.position.x+.5-target.x,c.position.y+.5-target.y)<.6);if(c)select('citizen',c.id)}};
  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=pixel(e);zoomAt(e.deltaY<0?1.12:1/1.12,p.x,p.y)},{passive:false});canvas.onkeydown=e=>{const d                        ={ArrowUp:[0,24],ArrowDown:[0,-24],ArrowLeft:[24,0],ArrowRight:[-24,0]};if(d[e.key]){e.preventDefault();panX+=d[e.key] [0] ;panY+=d[e.key] [1] ;dirty=true}};
- setInterval(()=>{if(running)tick(speed)},350);function frame(){if(dirty||(running&&Date.now()-lastDraw>=85))draw();requestAnimationFrame(frame)}loadArt(()=>{dirty=true;if(typeof document!=='undefined'&&artReady())$('art-status').textContent='Kenney city assets loaded'});resetCamera();render();frame();
+ setInterval(()=>{if(running)tick(speed)},350);function frame(){if(dirty||(running&&Date.now()-lastDraw>=40))draw();requestAnimationFrame(frame)}loadArt(()=>{dirty=true;if(typeof document!=='undefined'&&artReady())$('art-status').textContent='Original city art · assets loaded'});$('minimap').onclick=e=>{const r=$('minimap').getBoundingClientRect();cameraCentre((e.clientX-r.left)/r.width*SIZE,(e.clientY-r.top)/r.height*SIZE)};
+ $('quick-action').addEventListener('click',e=>{const b=(e.target               ).closest                   ('button');if(!b)return;showPanel();if(b.dataset.jump){panel=b.dataset.jump;updateTabs();renderPanel();return}if(b.dataset.focus&&selection?.type==='plot'){const plot=w().plots.find(p=>p.id===selection?.id);if(plot){zoom=Math.max(zoom,1.8);cameraCentre(plot.x+2,plot.y+2);if(canvas.width>950)panX-=canvas.width*.12;draw()}return}if(b.dataset.action)manageAction(b.dataset.action);else if(selection){panel='inspect';updateTabs();renderPanel()}});
+ if(typeof window!=='undefined')window.addEventListener('resize',()=>{resetCamera();render()});
+ if(typeof document!=='undefined'&&document.createElement)document.querySelectorAll                   ('[data-panel]').forEach(b=>{const slot=b.querySelector('.tool-icon');if(!slot)return;const icon=document.createElement('canvas');icon.width=32;icon.height=30;icon.className='command-icon';const c=icon.getContext('2d');if(c){drawCommandIcon(c,b.dataset.panel );slot.textContent='';slot.appendChild(icon)}});
+ resetCamera();render();frame();
 
 function renovationPanel(p     ){const world=w(),level=developmentLevel(world,p),job=world.advanced.developments?.[p.id]?.project;return '<div class="manage"><h3>Building development</h3>'+metric('Development tier',level+' / 3')+(job?metric('Renovation ETA',Math.ceil((job.completeTick-world.tick)/48*24)+' hours'):'')+(p.owner==='player'&&!job&&level<3?'<p class="muted">'+(p.kind==='housing'?'Adds two household spaces; existing leases are unchanged.':'Adds one workplace (up to 12) and improves quality by 10; update staffing target separately.')+'</p><button data-action="renovate">Renovate · '+fmt(renovationCost(p,level))+' · '+(level===1?2:4)+' days</button>':'')+'</div>'}
 function management(p     ,b                                      )       {
@@ -222,4 +240,17 @@ function scenarioPanel(){
 
 function transportPanel(){const world=w(),vehicles=freightVehicles(world);const name=(id       )=>world.businesses.find(b=>b.id===id)?.name??world.advanced.regional.cities.find(c=>c.id===id)?.name??id;
  return '<h2>Transport & logistics</h2>'+metric('Municipal treasury',fmt(world.ledger.balances.city ))+metric('Road investment',fmt(world.advanced.transport?.spending??0))+metric('Tracked consignments',vehicles.length)+'<div class="manage"><h3>District road improvements</h3>'+world.districts.map((d,i)=>metric(d,'Tier '+roadLevel(world,i)+' / 2'+(roadLevel(world,i)<2?' · '+fmt(roadCost(world,i)):' · complete'))).join('')+'<label>District <select id="road-district">'+world.districts.map((d,i)=>uiOption(String(i),d)).join('')+'</select></label><p class="muted">Each tier improves road travel speed and lowers freight costs and delays for receiving or exporting firms in that district. Paid from municipal funds.</p><button data-action="road-upgrade">Fund road improvement</button></div><h3>Live cargo routes</h3><p class="muted">Gold: local. Cyan: inbound. Pink: outbound. Vehicles represent actual consignments; earlier saves may have untracked departures.</p><div class="list">'+(vehicles.map(v=>metric(name(v.from)+' → '+name(v.to),v.quantity+' units · '+Math.max(0,v.eta-world.tick)*30+' min')).join('')||'<p class="muted">No tracked freight in transit. Advance time or dispatch a regional shipment.</p>')+'</div>';
+}
+
+function updateQuick(){
+ const el=$('quick-action');if(selection?.type!=='plot'){if(w().tick===0&&!w().plots.some(p=>p.owner==='player')){el.hidden=false;el.innerHTML='<strong>Start your enterprise</strong><small>Acquire a property and open your first business.</small><button data-jump="portfolio">Browse property</button><button data-jump="scenario">Choose campaign</button>'}else el.hidden=true;return}
+ const p=w().plots.find(p=>p.id===selection?.id);if(!p){el.hidden=true;return}
+ const b=w().businesses.find(b=>b.plot===p.id&&!b.retired);el.hidden=false;
+ const action=p.owner==='available'&&p.kind==='vacant'?'<button data-action="buy">Purchase '+fmt(landPrice(p,w()))+'</button>':p.owner==='independent'&&p.kind!=='vacant'&&p.kind!=='civic'?'<button data-action="acquire">Acquire '+fmt(propertyQuote(w(),p))+'</button>':'';
+ el.innerHTML='<strong>'+escape(b?.name??(p.kind==='vacant'?'Vacant property':p.kind+' property'))+'</strong><small>'+escape(w().districts[p.district])+' · '+escape(p.owner)+'</small>'+action+'<button data-open="inspect">Manage property</button><button data-focus="plot">Focus</button>';
+}
+function drawMinimap(){
+ const mini=$                   ('minimap'),mc=mini.getContext('2d');if(!mc)return;const scale=mini.width/SIZE;mc.setTransform(scale,0,0,scale,0,0);mc.fillStyle='#9ba579';mc.fillRect(0,0,SIZE,SIZE);mc.fillStyle='#676e63';for(const r of w().roads)mc.fillRect(r%SIZE,Math.floor(r/SIZE),1,1);for(const p of w().plots){mc.fillStyle=p.owner==='player'?'#e7bf63':p.kind==='vacant'?'#aab47e':p.kind==='housing'?'#e1c19c':p.kind==='supply'?'#788a92':'#b86e55';mc.fillRect(p.x,p.y,4,4)}
+ const s=canvas.width/SIZE*zoom;const x0=-panX/s,y0=-panY/s,x1=(canvas.width-panX)/s,y1=(canvas.height-panY)/s;const a=isoMode()?isoUnproject(x0,y0):{x:x0,y:y0},b=isoMode()?isoUnproject(x1,y0):{x:x1,y:y0},c=isoMode()?isoUnproject(x1,y1):{x:x1,y:y1},d=isoMode()?isoUnproject(x0,y1):{x:x0,y:y1};mc.strokeStyle='#fff1c0';mc.lineWidth=.75;mc.beginPath();mc.moveTo(a.x,a.y);for(const p of [b,c,d])mc.lineTo(p.x,p.y);mc.closePath();mc.stroke();
+ if(canvas.dataset){canvas.dataset.scale=String(s);canvas.dataset.panX=String(panX);canvas.dataset.panY=String(panY)}
 }

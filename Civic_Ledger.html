@@ -1,17 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Civic Ledger — Cycle XIII</title><style>:root{font-family:system-ui,-apple-system,sans-serif;color:#e1e7eb;background:#172127;color-scheme:dark;font-size:14px}*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #415057;background:#202c33;flex-wrap:wrap}h1{font-size:19px;letter-spacing:1.5px;margin:0}header span,.hint,footer{font-size:12px;color:#9eafb9}#clock{font-variant-numeric:tabular-nums;font-size:18px;font-weight:650}button,select,input{font:inherit;background:#2a3942;color:#e5eef4;border:1px solid #53636d;border-radius:4px;padding:7px 10px}button{cursor:pointer}button:hover,button.active{background:#426477;border-color:#86b3c5}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #facb75;outline-offset:2px}button:disabled{opacity:.5;cursor:not-allowed}.controls,.toolbar,.save>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#45555e;border-bottom:1px solid #45555e}.kpi{background:#202c33;padding:10px 16px;min-width:0}.kpi small{display:block;color:#a9bac4;font-size:11px;text-transform:uppercase;letter-spacing:.6px}.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:3px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:12px;padding:12px;max-width:1560px;margin:auto}.map-panel,aside{background:#202c33;border:1px solid #415057;border-radius:5px;min-width:0}.toolbar{padding:10px;border-bottom:1px solid #415057}.toolbar strong{margin-right:auto}.toolbar label{display:flex;gap:6px;align-items:center}.toolbar select{padding:5px}#map-wrap{background:#10191e;display:flex;justify-content:center;overflow:hidden}canvas{display:block;width:min(100%,78vh);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}.legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px;font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.swatch{width:12px;height:12px;border:1px solid #0005}.hint{margin:0 10px 10px}nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid #415057}nav button{flex:1;padding:7px 5px;font-size:12px}#panel{padding:14px;min-height:320px;max-height:65vh;overflow:auto}h2{font-size:17px;margin:0 0 6px}h3{font-size:13px;margin:16px 0 6px;color:#bacbd4}.muted{color:#9eafb9;font-size:12px}.metric{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #3b4b54;font-variant-numeric:tabular-nums}.metric b{text-align:right}.list{display:grid;gap:4px;margin-top:6px}.list button{text-align:left;font-size:12px}.save{border-top:1px solid #415057;padding:12px;display:grid;gap:8px}.save input[type=number]{width:105px}.save p{margin:0;color:#c1d2dc;min-height:2em;font-size:12px}#status.error{color:#ffac9f}.ok{color:#9dd6a5}.bad{color:#ffad9f}table{border-collapse:collapse;width:100%;font-size:11px;table-layout:auto}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #3b4b54;overflow-wrap:anywhere}th{color:#aebfc9}footer{text-align:center;padding:0 12px 12px}.report-chart{width:100%;height:85px;background:#19252b;border:1px solid #415057}.search{width:100%;margin:8px 0}@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}canvas{width:min(100%,700px)}#panel{max-height:none;min-height:250px}}@media(max-width:460px){header{padding:10px}.kpi{padding:8px}.kpi b{font-size:16px}.toolbar{gap:4px}main{padding:6px}.controls button{padding:5px 7px}}
-.manage{background:#19272f;border:1px solid #53636d;border-radius:5px;padding:10px;margin:12px 0;display:grid;gap:8px}.manage h3{margin:0;color:#f0d180}.manage p{margin:0}.manage label{display:grid;gap:4px;font-size:12px;color:#c1d2dc}.manage label:has(input[type=checkbox]){display:flex;align-items:center}.manage input:not([type=checkbox]),.manage select{width:100%;min-width:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.manage button[data-action=buy],.manage button[data-action=build]{background:#6c5726;border-color:#deb95b;color:#fff4d5}.manage button[data-action=undo]{border-color:#dbb972}.manage button:disabled{opacity:.43}
-
-.objective{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid #415057}.objective span{font-size:12px;color:#b8c7d0}.manage select{max-width:100%}nav button{min-width:68px}
-.hero-metric{padding:17px;background:#162b31;border:1px solid #426c67;border-radius:8px;display:grid;gap:4px}.hero-metric span{color:#a6c8be;font-size:12px}.hero-metric strong{font-size:26px;color:#d6eee0}.hero-metric small{color:#a5b8bd}.trend{background:#16272d;border:1px solid #3f5359;padding:12px;margin:10px 0;border-radius:7px}.trend h3{margin:0 0 8px}.trend-summary{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;color:#a7b8bf}.trend-summary strong{font-size:16px;color:#e2eee7}.trend-bars{height:74px;display:flex;align-items:end;gap:2px;margin:8px 0;border-bottom:1px solid #61756d}.trend-bars i{flex:1;border-radius:2px 2px 0 0}.alert-action{border-color:#a4734e!important;color:#ffe3b6}
-:root{background:#101b20;color:#e4ebe7;font-family:system-ui,-apple-system,sans-serif;--accent:#d9b96d}header{background:#18272c;border-color:#3d5154;padding:15px 24px}h1{font-size:21px;letter-spacing:2.4px;color:#f5e6bd}header span{color:#a6b7b3}button,select,input{background:#26393e;border-color:#526563}button:hover,button.active{background:#3e5e59;border-color:#8fa99a}button.active{color:#fff2c6}main{max-width:1760px;grid-template-columns:minmax(0,1fr) minmax(365px,440px);gap:15px;padding:15px}.map-panel,aside{background:#1a2a30;border-color:#3b5357;border-radius:10px;overflow:hidden}.kpi{background:#1b2c30;padding:13px 20px}.kpi b{color:#f1e5bf}.kpi small{color:#a9bdb7}nav{padding:10px;gap:6px}nav button{border-radius:5px;min-width:73px}.toolbar{padding:12px}#map-wrap{background:radial-gradient(ellipse at center,#31484b,#12252a);min-height:240px}canvas{width:100%;height:auto;aspect-ratio:auto;max-height:none}#panel{max-height:66vh;min-height:365px;padding:17px}h2{font-size:20px;color:#e7eee4}h3{color:#e3d5a9}.manage{background:#14252b;border-color:#46605b;border-radius:7px}footer{color:#91a5a1}.hint{line-height:1.5}#art-status{color:#a4c5a2}.list button{white-space:normal}.metric b{overflow-wrap:anywhere}.metric span{min-width:0}
-@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) minmax(330px,365px);padding:10px;gap:10px}}@media(max-width:820px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}#panel{max-height:none;min-height:300px}.toolbar label{font-size:12px}header{padding:12px}.kpi{padding:9px 12px}}@media(max-width:450px){main{padding:5px}.toolbar{padding:8px}.toolbar strong{width:100%}.kpi{padding:8px}.kpi b{font-size:16px}header h1{font-size:18px}nav button{min-width:62px}#panel{padding:12px}.save button{padding:6px 8px}}
-main{align-items:start}.property-list{max-height:230px;overflow:auto;padding-right:4px;scrollbar-width:thin}.property-list button{min-height:34px}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{min-width:0;overflow-wrap:anywhere}nav button:last-child{grid-column:auto}.list{scrollbar-color:#617a70 #15282c}#panel{scrollbar-color:#617a70 #15282c}.trend-bars{height:100px}#map-wrap{min-height:0}@media(max-width:820px){#panel{max-height:none}.property-list{max-height:200px}nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:11px}.save{padding:9px}}@media(max-width:390px){nav button{font-size:10px;padding:6px 3px}}
-</style></head><body>
-<header><div><h1>CIVIC LEDGER</h1><span>Cycle XIII · Economic strategy & city management</span></div><div id="clock" aria-live="polite">Day 1 · 00:00</div><div class="controls"><button id="pause">Run</button><button data-speed="1" class="active">1×</button><button data-speed="5">5×</button><button data-speed="20">20×</button><button id="step">+30 min</button><button id="day">+1 day</button><button id="midnight">Next midnight</button></div></header>
-<section class="kpis" id="kpis"></section>
-<main><section class="map-panel"><div class="toolbar"><strong>City map</strong><label>View <select id="map-view"><option value="iso">Isometric</option><option value="grid">Analytical grid</option></select></label><label>Overlay <select id="overlay"><option value="land">Land use</option><option value="district">District</option><option value="employment">Employment</option><option value="cash">Business cash</option><option value="stock">Stock</option><option value="ownership">Ownership</option></select></label><label><input id="agents" type="checkbox" checked> Citizens</label><label><input id="freight" type="checkbox" checked> Freight</label><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="fit">Fit</button></div><div id="map-wrap"><canvas id="map" width="960" height="640" tabindex="0" aria-label="Isometric city map. Select plots or citizens; use arrow keys to pan."></canvas></div><div class="legend" id="legend"></div><p class="hint">Click a plot or citizen to inspect. Drag to pan; wheel to zoom. <span id="art-status">Loading city assets…</span></p></section>
-<aside><nav id="tabs" aria-label="Inspector tabs"><button data-panel="dashboard" class="active">Briefing</button><button data-panel="inspect">Inspector</button><button data-panel="industry">Industry</button><button data-panel="economy">Economy</button><button data-panel="journal">Journal</button><button data-panel="debug">Diagnostics</button><button data-panel="portfolio">Portfolio</button><button data-panel="city">City</button><button data-panel="corporate">Corporate</button><button data-panel="regions">Regions</button><button data-panel="transport">Transport</button><button data-panel="scenario">Scenarios</button></nav><section id="panel" aria-live="off"></section><div class="save"><strong>World state</strong><div><button id="save">Save local</button><button id="load">Load local</button><button id="export">Export JSON</button><button id="import">Import JSON</button><input type="file" id="file" accept=".json" hidden></div><div><label>Seed <input type="number" id="seed" value="2027" min="1" max="4294967295"></label><button id="new">New world</button></div><p id="status" role="status">Simulation paused. All starting capital is recorded.</p></div></aside></main>
-<footer>Civic Ledger · economic sandbox · city art by Kenney (CC0) · currency $</footer><script type="module">                        
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Civic Ledger — Cycle XVII</title><style>:root{font-family:"Segoe UI",system-ui,sans-serif;color:#f0e5cc;background:#222825;color-scheme:dark;font-size:13px;--wood:#282d28;--panel:#30382f;--line:#6a6d53;--gold:#d5ba78;--ink:#eee5cd}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column}button,select,input{font:inherit;color:var(--ink);background:#353e34;border:1px solid #777761;border-radius:3px;padding:7px 9px}button{cursor:pointer;font-weight:600}button:hover,button.active{background:#4a5847;border-color:#d4bd7d;color:#fff8df}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #f6db94;outline-offset:2px}button:disabled{opacity:.46;cursor:not-allowed}button[data-action=buy],button[data-action=build],button[data-action=acquire]{background:#7b643b;color:#fff2d1;border-color:#cfb26f}button[data-action=undo]{border-color:#b9a064}header{min-height:70px;display:flex;align-items:center;gap:18px;padding:9px 18px;background:linear-gradient(#3f493a,#272e27);border-bottom:2px solid #a89b6c;box-shadow:0 2px 8px #10171088;position:relative;z-index:2}.brand{display:flex;align-items:center;gap:11px;flex:none}.crest{width:43px;height:43px;display:grid;place-items:center;border:2px solid #d5bd7c;box-shadow:inset 0 0 0 3px #46513c;font-family:Georgia,serif;color:#f6dc9a;font-size:19px;font-weight:bold;background:#29372d}.brand h1{font-family:Georgia,serif;font-size:21px;letter-spacing:1.1px;margin:0;color:#f2dfb0;white-space:nowrap}.brand div>span{letter-spacing:2.4px;font-size:8px;color:#b9bca3}.kpis{display:flex;flex:1;justify-content:center;gap:0;min-width:0}.kpi{padding:0 12px;border-left:1px solid #74765a66;min-width:0;white-space:nowrap}.kpi small{display:block;font-size:9px;color:#b7bda6;text-transform:uppercase;letter-spacing:.65px}.kpi b{font-size:18px;color:#ede0b6;font-variant-numeric:tabular-nums}.kpi:first-child{border-left:0}.kpi:last-child b{color:#f6d480}.time-box{flex:none;display:grid;gap:4px;justify-items:end}#clock{font-family:Georgia,serif;font-weight:bold;font-size:17px;color:#f7e3b4}.controls,.save>div{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.controls button{padding:4px 7px;font-size:11px}.controls #pause{color:#f6d68d;border-color:#bca26a}main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#78905e}.map-panel{position:relative;display:flex;flex-direction:column;min-width:0}.toolbar{position:absolute;z-index:2;top:12px;left:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 9px;border:1px solid #96987c;background:#30392fee;box-shadow:0 2px 6px #1e292a55;max-width:calc(100% - 376px)}.toolbar strong{font-family:Georgia,serif;display:flex;align-items:center;gap:7px;color:#eedbae;margin-right:5px}.live-marker{display:block;width:8px;height:8px;border-radius:50%;background:#a8c47c;border:1px solid #d5e3bb}.toolbar label{font-size:11px;display:flex;align-items:center;gap:4px;color:#d9d8bf}.toolbar select,.toolbar button{padding:4px 6px;font-size:11px}.toolbar input[type=checkbox]{accent-color:#d5ba78;margin:0}#map-wrap{position:relative;width:100%;overflow:hidden;background:#78905e;flex:1}#map{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;max-height:calc(100dvh - 155px);object-fit:contain;background:#93a778}#map:active{cursor:grabbing}.map-tooltip{position:absolute;pointer-events:none;padding:8px 12px;background:#2f3b2dec;border:1px solid #dec991;box-shadow:0 4px 12px #0005;color:#f6e8c4;border-radius:3px;font-weight:600;z-index:4;font-size:12px}.map-tooltip small{display:block;color:#c2c5ad;font-weight:400}.minimap-wrap{position:absolute;bottom:16px;left:15px;background:#30392fed;border:1px solid #b5aa79;padding:7px;box-shadow:0 3px 12px #1b2e2350;width:162px;z-index:1}.mini-head{display:flex;align-items:center;justify-content:space-between;font-family:Georgia,serif;font-size:11px;color:#ecdbac;letter-spacing:1px}.mini-head button{padding:0 5px;font-size:13px}.minimap-wrap canvas{display:block;width:146px;height:146px;cursor:crosshair;margin-top:4px;border:1px solid #838b5c}.mini-caption{display:flex;justify-content:space-between;gap:4px;font-size:8px;color:#c5c6b0;margin-top:4px}.view-hint{position:absolute;bottom:14px;left:190px;background:#28342db9;color:#f0ebd7;padding:5px 8px;font-size:10px;pointer-events:none}.quick-action{position:absolute;bottom:42px;left:190px;max-width:calc(100% - 570px);padding:11px 13px;background:#384137ec;border:1px solid #c4ab6e;box-shadow:0 2px 9px #1424195c;border-radius:4px;z-index:2}.quick-action strong{font-family:Georgia,serif;font-size:16px;display:block;color:#f5e1b0}.quick-action small{color:#c7c9af;display:block;margin:3px 0 8px}.quick-action button{margin-right:4px;padding:5px 8px;font-size:11px}.legend{background:#343b30;display:flex;flex-wrap:wrap;gap:11px;padding:6px 14px;border-top:1px solid #8c8b64;font-size:10px;min-height:27px}.legend span{display:flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border:1px solid #d1c7a4}nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;background:linear-gradient(#4f5440,#292f27);border-top:2px solid #a49b68;padding:7px 12px;position:relative;z-index:3}nav button{padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;color:#e8dec5;font-size:10px;border-color:#70745b;background:linear-gradient(#4a5444,#343d32);line-height:1.2}nav button.active{background:#72734e;border-color:#ddc684;color:#fff0c0;box-shadow:inset 0 1px #e6d6a0,0 1px 5px #101a14}nav .tool-icon{display:block;font-family:Georgia,serif;font-size:23px;color:#ecd49c;line-height:1.05}aside{position:absolute;z-index:2;top:12px;right:12px;bottom:94px;width:345px;display:flex;flex-direction:column;min-height:0;background:#30392feb;box-shadow:0 4px 16px #15211c80;border:1px solid #9b9d72;backdrop-filter:blur(4px)}aside.closed{display:none}.drawer-heading{padding:10px 12px;border-bottom:1px solid #777c5d;background:#434d3be8;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.65px;color:#dfd5ab}.drawer-heading button{padding:0 7px;font-size:18px;line-height:1.15}#panel{flex:1;min-height:0;overflow:auto;padding:13px;scrollbar-color:#8e966e #303a2e;scrollbar-width:thin}h2{font-family:Georgia,serif;font-size:24px;font-weight:normal;line-height:1.15;margin:0 0 7px;color:#f4e2b6}h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 7px;color:#d8c796}p{line-height:1.45}.muted{color:#bac0a9;font-size:11px}.metric{display:flex;justify-content:space-between;align-items:start;gap:8px;font-variant-numeric:tabular-nums;padding:7px 0;border-bottom:1px solid #737a5a45;font-size:12px}.metric b{text-align:right;overflow-wrap:anywhere;color:#f0e4be}.metric span{min-width:0;color:#c4c7b2}.list{display:grid;gap:4px;margin-top:5px}.list button{text-align:left;font-size:11px;white-space:normal;padding:7px}.save{border-top:1px solid #818363;padding:9px;background:#273129;display:grid;gap:6px}.save button{padding:4px 7px;font-size:10px}.save input[type=number]{width:76px;padding:4px 5px;font-size:11px}.save label{font-size:10px;color:#c1c5ae}.save p{margin:0;color:#d8d9bf;font-size:10px;min-height:1em}#status.error,.bad{color:#ffc3a7}.ok{color:#badd9a}table{border-collapse:collapse;width:100%;font-size:10px;table-layout:auto}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #797e5e55;overflow-wrap:anywhere}th{color:#d0ccab}footer{background:#242e27;text-align:center;padding:4px 8px;font-size:9px;color:#b6b79f}.search{width:100%;margin:7px 0}.manage{background:#222d24aa;border:1px solid #777f5d;border-radius:3px;padding:10px;margin:12px 0;display:grid;gap:8px}.manage h3{margin:0;color:#f0d994}.manage p{margin:0}.manage label{display:grid;gap:4px;font-size:11px;color:#c4c8af}.manage label:has(input[type=checkbox]){display:flex;align-items:center}.manage input:not([type=checkbox]),.manage select{width:100%;min-width:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.objective{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid #777f5d}.objective span{font-size:12px;color:#c2c6ad}.hero-metric{padding:12px;background:#25352b;border:1px solid #8a9469;border-radius:3px;display:grid;gap:4px}.hero-metric span{color:#c3c6a8;font-size:11px}.hero-metric strong{font:27px Georgia,serif;color:#f5db91}.hero-metric small{color:#b6bea0;font-size:10px}.trend{background:#27352b;border:1px solid #717c5b;padding:9px;margin:9px 0;border-radius:3px}.trend h3{margin:0 0 8px}.trend-summary{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:10px;color:#c7c9b0}.trend-summary strong{font-size:14px;color:#f0dfb5}.trend-bars{height:58px;display:flex;align-items:end;gap:2px;margin:8px 0;border-bottom:1px solid #8e966e}.trend-bars i{flex:1;border-radius:2px 2px 0 0}.alert-action{border-color:#b2855e!important;color:#ffe3b6}.property-list{max-height:210px;overflow:auto;scrollbar-width:thin;padding-right:3px}.property-list button{min-height:32px}
+@media(min-width:1600px){aside{width:370px}.toolbar{max-width:calc(100% - 400px)}}
+@media(max-width:1150px){header{gap:9px;padding:8px}.brand h1{font-size:16px}.crest{width:32px;height:34px}.brand div>span{font-size:7px;letter-spacing:1.4px}.kpi{padding:0 7px}.kpi b{font-size:14px}.kpi small{font-size:8px}.controls button{padding:4px 5px;font-size:10px}.kpi:nth-child(4),.kpi:nth-child(5){display:none}aside{width:310px}.toolbar{max-width:calc(100% - 335px)}.quick-action{max-width:calc(100% - 530px)}}
+@media(max-width:760px){header{flex-wrap:wrap;justify-content:space-between;gap:7px}.brand{order:0}.kpis{order:2;flex-basis:100%;justify-content:space-between}.time-box{order:1}.time-box #clock{font-size:13px}.controls button{font-size:9px}.brand h1{font-size:15px}.kpi{flex:1;padding:3px 7px}.kpi b{font-size:16px}main{overflow:visible}#map{max-height:none;min-height:0;aspect-ratio:auto;height:auto}.toolbar{position:relative;max-width:none;top:auto;left:auto;box-shadow:none;border-left:0;border-right:0;padding:5px;gap:5px}.toolbar strong{font-size:12px}.toolbar select,.toolbar button{font-size:10px}.toolbar label{font-size:10px}.minimap-wrap{width:96px;bottom:7px;left:7px;padding:4px}.minimap-wrap canvas{width:86px;height:86px}.mini-head{font-size:8px}.mini-caption{display:none}.quick-action{left:108px;bottom:8px;max-width:calc(100% - 116px);padding:6px}.quick-action strong{font-size:12px}.quick-action small{font-size:9px}.view-hint{display:none}nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:5px;position:sticky;top:0}nav .tool-icon{font-size:18px}nav button{font-size:9px;padding:4px 2px}aside{position:relative;top:auto;right:auto;bottom:auto;width:100%;min-height:280px;max-height:none;border-left:0;border-right:0;box-shadow:none;backdrop-filter:none}#panel{max-height:62vh;min-height:220px}.save{padding:7px}.legend{gap:6px;font-size:9px;padding:5px}.form-grid{gap:4px}.property-list{max-height:200px}}[hidden]{display:none!important}
+@media(min-width:761px){#map{height:calc(100dvh - 184px);min-height:380px;max-height:none;object-fit:fill}.map-panel{flex:1}#map-wrap{flex:1}}
+h3{text-transform:none;letter-spacing:.55px;font-size:12px}
+.command-icon{display:block;width:30px;height:28px;image-rendering:auto}@media(max-width:760px){.command-icon{width:24px;height:22px}}
+@media(max-width:760px){#map{height:clamp(350px,calc(100dvh - 410px),550px);width:100%;object-fit:fill}.map-panel{flex:1}.toolbar{max-width:100%}}
+</style></head>
+<body>
+<header class="command-bar"><div class="brand"><span class="crest">CL</span><div><h1>CIVIC LEDGER</h1><span>URBAN ENTERPRISE</span></div></div>
+<section class="kpis" id="kpis" aria-label="City status"></section>
+<div class="time-box"><div id="clock" aria-live="polite">Day 1 · 00:00</div><div class="controls"><button id="pause" title="Run or pause simulation">Run</button><button data-speed="1" class="active">1×</button><button data-speed="5">5×</button><button data-speed="20">20×</button><button id="step" title="Advance half an hour">+30m</button><button id="day" title="Advance one day">+1d</button><button id="midnight" title="Advance to next midnight">Midnight</button></div></div></header>
+<main>
+<section class="map-panel" aria-label="Interactive city"><div class="toolbar"><strong><span class="live-marker"></span> Northbank City</strong><label>View <select id="map-view"><option value="iso">City</option><option value="grid">Planning grid</option></select></label><label>Overlay <select id="overlay"><option value="land">Natural</option><option value="district">District</option><option value="employment">Employment</option><option value="cash">Business cash</option><option value="stock">Stock</option><option value="ownership">Ownership</option></select></label><label><input id="agents" type="checkbox" checked> People</label><label><input id="freight" type="checkbox" checked> Freight</label><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="fit">Fit city</button></div>
+<div id="map-wrap"><canvas id="map" width="1440" height="960" tabindex="0" aria-label="Isometric city view. Select plots or citizens; use arrow keys to pan."></canvas><div id="map-tooltip" class="map-tooltip" hidden></div>
+<div class="minimap-wrap"><div class="mini-head">CITY MAP <button id="focus-city" title="Return to city overview">⌖</button></div><canvas id="minimap" width="150" height="150" aria-label="City minimap. Click to centre camera."></canvas><div class="mini-caption"><span>Northbank</span><span>Market Quarter</span></div></div>
+<div id="quick-action" class="quick-action" hidden></div><div class="view-hint"><span id="art-status">Loading city assets…</span> · Drag to pan · Scroll to zoom</div>
+</div><div class="legend" id="legend"></div></section>
+<nav id="tabs" aria-label="Game commands">
+<button data-panel="dashboard" class="active"><span class="tool-icon">◈</span><span>Overview</span></button>
+<button data-panel="inspect"><span class="tool-icon">⌖</span><span>Inspect</span></button>
+<button data-panel="portfolio"><span class="tool-icon">▥</span><span>Property</span></button>
+<button data-panel="industry"><span class="tool-icon">⚙</span><span>Industry</span></button>
+<button data-panel="corporate"><span class="tool-icon">▤</span><span>Companies</span></button>
+<button data-panel="city"><span class="tool-icon">▰</span><span>City hall</span></button>
+<button data-panel="transport"><span class="tool-icon">⇄</span><span>Transport</span></button>
+<button data-panel="regions"><span class="tool-icon">◎</span><span>Trade</span></button>
+<button data-panel="scenario"><span class="tool-icon">⚑</span><span>Campaign</span></button>
+<button data-panel="economy"><span class="tool-icon">▧</span><span>Economy</span></button>
+<button data-panel="journal"><span class="tool-icon">≡</span><span>Ledger</span></button>
+<button data-panel="debug"><span class="tool-icon">✓</span><span>Audit</span></button></nav>
+<aside id="management-drawer" class="closed" aria-label="Management"><div class="drawer-heading"><span>MANAGEMENT</span><button id="close-panel" aria-label="Close management">×</button></div><section id="panel" aria-live="off"></section><div class="save"><div class="save-controls"><button id="save">Save local</button><button id="load">Load local</button><button id="export">Export JSON</button><button id="import">Import JSON</button><input type="file" id="file" accept=".json" hidden></div><div><label>Seed <input type="number" id="seed" value="2027" min="1" max="4294967295"></label><button id="new">New world</button></div><p id="status" role="status">Simulation paused. All starting capital is recorded.</p></div></aside>
+</main><footer>Civic Ledger · Original city art · Kenney CC0 asset library retained · Currency $</footer><script type="module">                        
                                         
                                               
                                                                            
@@ -686,6 +707,175 @@ function drawIsometric(c                         ,w      ,overlay       ,colour 
  if(selected){const citizen=w.citizens.find(v=>v.id===selected);if(citizen){const start=isoProject(citizen.position.x+.5,citizen.position.y+.5);c.strokeStyle='#ffe596';c.lineWidth=.12;c.beginPath();c.moveTo(start.x,start.y);for(const v of citizen.path){const p=isoProject(v.x+.5,v.y+.5);c.lineTo(p.x,p.y)}c.stroke()}}
 }
 
+
+
+
+
+/** Original procedural, hand-directed isometric architectural art. No simulation writes. */
+                                
+                                    
+const schemes=[['#b67b52','#81563e','#e0b078'],['#d5c4a3','#a28b6c','#f3e2bf'],['#94a7aa','#627f85','#c7d3cb'],['#b9a3a0','#826d70','#e3c5ad'],['#c4a46c','#8e774e','#e7d6a1']];
+const roofs=[['#a24d3c','#6d3b36','#bb6550'],['#59777b','#3e555b','#7a9390'],['#80765d','#56523f','#a69a75']];
+const shirts=['#a83e39','#e4bb60','#367a8c','#577449','#e6d7ba','#765a84'];
+const silhouetteCache=new Map                                                                                     ();
+let landscapeCache                                                            ;
+function noise(n       ){const x=Math.sin(n*78.233+19.19)*43758.5453;return x-Math.floor(x)}
+function proj3(v    ){const p=isoProject(v[0],v[1]);return{x:p.x,y:p.y-v[2]}}
+function shape(c      ,vertices      ,fill       ,stroke        ,width=.022){const p=vertices.map(proj3);c.beginPath();c.moveTo(p[0] .x,p[0] .y);for(const v of p.slice(1))c.lineTo(v.x,v.y);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+function ground(c      ,x       ,y       ,w       ,h       ,fill       ,z=0,stroke        ){shape(c,[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],fill,stroke)}
+function edge(c      ,a    ,b    ,colour       ,width=.025){const p=proj3(a),q=proj3(b);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.lineWidth=width;c.strokeStyle=colour;c.stroke()}
+function block(c      ,x       ,y       ,w       ,d       ,z       ,h       ,front       ,side       ,top       ){const a=z+h;
+ shape(c,[[x+w,y,z],[x+w,y+d,z],[x+w,y+d,a],[x+w,y,a]],side,'#382d282a');
+ shape(c,[[x,y+d,z],[x+w,y+d,z],[x+w,y+d,a],[x,y+d,a]],front,'#382d282a');
+ ground(c,x,y,w,d,top,a,'#4c3d3233');
+}
+function windowFace(c      ,x       ,y       ,z       ,w       ,h       ,side        ,lit        ){const face=(u       ,v       ,a       ,b       ,fill       )=>shape(c,side?[[x,y+u,z+v],[x,y+u+a,z+v],[x,y+u+a,z+v+b],[x,y+u,z+v+b]]:[[x+u,y,z+v],[x+u+a,y,z+v],[x+u+a,y,z+v+b],[x+u,y,z+v+b]],fill);
+ face(0,0,w,h,'#ebd8b0');face(.04,.035,w-.08,h-.07,lit?'#f4bd61':'#355762');face(.055,h*.54,w-.11,.025,'#a4b7ad');face(w*.49,.04,.022,h-.08,'#c3c3a9');face(-.025,-.059,w+.05,.055,'#65594b');
+}
+function gable(c      ,x       ,y       ,w       ,d       ,z       ,rise       ,palette         ){const e=.12;const a=x-e,b=y-e,u=x+w+e,v=y+d+e,mid=(a+u)/2;shape(c,[[a,b,z],[mid,b,z+rise],[mid,v,z+rise],[a,v,z]],palette[0] ,'#664b3a');shape(c,[[mid,b,z+rise],[u,b,z],[u,v,z],[mid,v,z+rise]],palette[1] ,'#5c493e');shape(c,[[a,v,z],[mid,v,z+rise],[u,v,z]],palette[2] ,'#5c493e');
+ for(let i=.25;i<d;i+=.31){edge(c,[mid,b+i,z+rise],[u,b+i,z],'#ad998345',.018);edge(c,[a,b+i,z],[mid,b+i,z+rise],'#f5d2ab55',.015)}
+ edge(c,[mid,b,z+rise],[mid,v,z+rise],palette[2] ,.045);
+}
+function tree(c      ,x       ,y       ,seed       ,size=.7){const p=isoProject(x,y);c.fillStyle='#263b2b38';c.beginPath();c.ellipse(p.x+.12,p.y+.05,size*.40,size*.15,0,0,Math.PI*2);c.fill();c.fillStyle='#816747';c.fillRect(p.x-.045,p.y-size*.7,.09,size*.72);for(let j=0;j<5;j++){const a=j*1.7+seed,r=size*(.27+noise(seed+j)*.11);c.beginPath();c.ellipse(p.x+Math.cos(a)*size*.17,p.y-size*.82+Math.sin(a)*size*.16,r,r*.87,0,0,Math.PI*2);c.fillStyle=['#48633d','#627b45','#76914f','#91a364','#577647'][j] ;c.fill()}}
+function rooftop(c      ,x       ,y       ,z       ,seed       ){block(c,x,y,.42,.39,z,.20,'#838983','#5f6b69','#bbc3b8');for(let i=0;i<4;i++)edge(c,[x+.07+i*.08,y+.39,z+.06],[x+.07+i*.08,y+.39,z+.18],'#3c4b4d',.02);if(seed%3===0)block(c,x+.65,y+.18,.16,.16,z,.42,'#8f705e','#69574c','#b9a38e')}
+function architectureHeight(p     ,tier       ){return (p.kind==='housing'?[.77,1.36,1.74,1.12][Number(p.id.slice(1))%4] :p.kind==='civic'?1.88:p.kind==='supply'?1.19:1.14)+(tier-1)*.67}
+function paintBuilding(c      ,p     ,tier       ){
+ const n=Number(p.id.slice(1)),variant=n%4,ww=p.kind==='housing'?[2.38,2.97,2.69,3.02][variant] :p.kind==='supply'?3.12:2.96,dd=p.kind==='housing'?[2.65,2.45,2.96,2.82][variant] :2.94,x=p.x+(4-ww)/2,y=p.y+(4-dd)/2,h=architectureHeight(p,tier);
+ const palette=schemes[n%schemes.length] ,roof=roofs[n%roofs.length] ,housing=p.kind==='housing',shop=p.kind==='food'||p.kind==='retail',factory=p.kind==='supply';
+ // Sun-cast shadow and foundation surround.
+ ground(c,x+.36,y+.48,ww+.18,dd+.11,'#26382a51');ground(c,x+.58,y+.63,ww+.04,dd+.05,'#26382a23');block(c,x-.055,y-.06,ww+.11,dd+.12,0,.10,'#938674','#716f62','#c8c1a7');
+ block(c,x,y,ww,dd,.10,h-.10,palette[0] ,palette[1] ,palette[2] );
+ // Courses, lintels and floor bands follow the visible masonry faces.
+ if(p.kind!=='supply')for(let row=0;row<Math.floor(h/.14);row++){const z=.12+row*.14;if(z+.065>=h)break;for(let col=0;col<8;col++){const u=x+.05+col*(ww-.11)/8+(row%2)*.045,a=Math.min(.24,x+ww-u-.025);if(a<=0)continue;const tone=noise(n*124+row*17+col)>.52?'#fff0c31b':'#40372c13';shape(c,[[u,y+dd,z],[u+a,y+dd,z],[u+a,y+dd,z+.055],[u,y+dd,z+.055]],tone)}}
+ const floors=Math.max(1,Math.round(h/.65)),floorHeight=(h-.15)/floors;
+ for(let row=0;row<floors;row++){
+  const z=.14+row*floorHeight;
+  edge(c,[x,y+dd,z],[x+ww,y+dd,z],'#534b3c63',.028);
+  edge(c,[x+ww,y,z],[x+ww,y+dd,z],'#473d3668',.028);
+  for(let col=0;col<3;col++){if(row===0&&(shop||factory))continue;windowFace(c,x+.14+col*(ww-.3)/3,y+dd,z+.16,.47,Math.min(.39,floorHeight*.60),false,(n+col+row)%5===0);windowFace(c,x+ww,y+.14+col*(dd-.3)/3,z+.16,.45,Math.min(.39,floorHeight*.60),true,(n+col+row)%7===0)}
+ }
+ if(!factory){for(let i=.24;i<h-.05;i+=.22){edge(c,[x+.02,y+dd,i],[x+ww-.02,y+dd,i],'#48382117',.015);edge(c,[x+ww,y+.02,i],[x+ww,y+dd-.02,i],'#3c30271b',.015)}}
+ if(housing){
+  if(variant!==2)gable(c,x,y,ww,dd,h,.61+(n%2)*.12,roof);else{block(c,x-.07,y-.07,ww+.14,dd+.14,h,.13,'#acaa97','#77796b','#bdb7a1');rooftop(c,x+.4,y+.4,h+.13,n)}
+  shape(c,[[x+1.28,y+dd,.1],[x+1.77,y+dd,.1],[x+1.77,y+dd,.58],[x+1.28,y+dd,.58]],'#584c39');ground(c,x+1.17,y+dd, .70,.31,'#b1a58c',.025);
+  if(variant!==2)block(c,x+.65,y+.7,.24,.26,h+.38,.36,'#96624c','#694a42','#ad8e72');
+ }else{
+  block(c,x-.08,y-.08,ww+.16,dd+.16,h,.12,palette[2] ,palette[1] ,'#bdb7a4');
+  ground(c,x+.12,y+.12,ww-.24,dd-.24,factory?'#777f7e':'#83867c',h+.128);
+  if(shop){
+   const brand=p.kind==='food'?['#a44b36','#d3aa54','#597c63'][n%3] :['#376f8c','#ad7150','#668261'][n%3] ;
+   block(c,x+.12,y+dd-.08,ww-.24,.14,.64,.28,brand,'#414b43','#e7d8a7');
+   const q=proj3([x+ww*.5,y+dd+.012,.79]);c.font='bold .215px system-ui';c.textAlign='center';c.fillStyle='#fff2d3';c.fillText(p.kind==='food'?['CAFE','BAKERY','DINER'][n%3]  : ['MARKET','GOODS','STORE'][n%3] ,q.x,q.y);
+   for(let i=0;i<5;i++){const a=x+.18+i*.52;shape(c,[[a,y+dd,.64],[a+.52,y+dd,.64],[a+.52,y+dd+.35,.49],[a,y+dd+.35,.49]],i%2?'#eee0b5':brand)}
+   for(let j=0;j<2;j++){windowFace(c,x+.25+j*1.73,y+dd,.14,.70,.40,false,true);windowFace(c,x+ww,y+.31+j*1.35,.15,.83,.48,true,false)}
+   shape(c,[[x+1.25,y+dd,.1],[x+1.74,y+dd,.1],[x+1.74,y+dd,.58],[x+1.25,y+dd,.58]],'#365759');edge(c,[x+1.49,y+dd,.11],[x+1.49,y+dd,.56],'#ddd0ac',.035);rooftop(c,x+.4,y+.5,h+.13,n);rooftop(c,x+1.78,y+.72,h+.13,n+1);
+  }else if(factory){
+   for(let i=0;i<3;i++){const a=x+.14+i*.92;block(c,a,y+.15,.83,dd-.3,h+.13,.26,'#858f8f','#59676c','#aeb8ae');ground(c,a+.19,y+.44,.48,dd-.88,'#4c6d7a',h+.395)}
+   for(let i=0;i<2;i++){const a=x+.37+i*1.46;shape(c,[[a,y+dd,.12],[a+.98,y+dd,.12],[a+.98,y+dd,.8],[a,y+dd,.8]],'#555d5c');for(let z=.2;z<.8;z+=.1)edge(c,[a,y+dd,z],[a+.98,y+dd,z],'#8e9791',.025)}
+   block(c,x+2.35,y+.26,.35,.35,h+.13,1.0,'#a16c50','#73574d','#c39667');
+  }else{
+   block(c,x+.5,y+.43,ww-1,dd-.85,h+.13,.57,'#d5c7aa','#9b927f','#eee1bd');
+   gable(c,x+.5,y+.43,ww-1,dd-.85,h+.70,.40,roof);
+   for(let i=0;i<4;i++)block(c,x+.25+i*.74,y+dd+.03,.12,.16,.1,.84,'#e4d7b5','#b7ab8f','#f9e5bc');
+  }
+ }
+ if(housing&&variant===2){for(let z=.75;z<h-.15;z+=.64){block(c,x+.19,y+dd-.025,ww-.38,.30,z,.08,'#a9a291','#787b71','#c9bd9f');edge(c,[x+.24,y+dd+.27,z+.21],[x+ww-.24,y+dd+.27,z+.21],'#5e675c',.032);for(let i=0;i<6;i++)edge(c,[x+.24+i*(ww-.48)/5,y+dd+.27,z+.06],[x+.24+i*(ww-.48)/5,y+dd+.27,z+.21],'#6b7468',.023)}}
+ if(housing&&variant===0){for(let i=0;i<6;i++){const a=p.x+.35+i*.56;if(i===2||i===3)continue;block(c,a,p.y+3.79,.45,.08,0,.23,'#e5d5b0','#a19d86','#efdfb9')}}
+ if(housing||p.kind==='civic'){tree(c,p.x+3.74,p.y+3.36,n,.46);tree(c,p.x+.36,p.y+3.43,n+7,.42)}
+}
+function districtGround(c      ,w      ){ground(c,-3,-3,70,70,'#78905e');
+ for(let y=0;y<60;y+=5)for(let x=0;x<60;x+=5){const n=x*17+y*67;ground(c,x,y,5,5,['#91a16c','#99a773','#8d9e68','#a4ad7c'][Math.round(noise(n)*3)] );
+  // continuous avenue, painted centre stripes, edge kerbs, and corner pedestrian crossings
+  const col=roadLevel(w,roadDistrict({x,y}))?'#656f70':'#626764';
+  ground(c,x,y,5,1,col);ground(c,x,y,1,5,col);ground(c,x+.98,y+1,.18,4,'#c3bb9e');ground(c,x+1,y+.98,4,.18,'#c3bb9e');
+  ground(c,x+.06,y+1,.055,4,'#a8aa95');ground(c,x+1,y+.06,4,.055,'#a8aa95');
+  for(let d=1.4;d<5;d+=1.1){ground(c,x+d,y+.46,.55,.065,'#dbd5a9');ground(c,x+.46,y+d,.065,.55,'#dbd5a9')}
+  for(let j=0;j<4;j++)if((x+y)%10===0){ground(c,x+.13+j*.2,y+1.04,.10,.36,'#e3dfc5');ground(c,x+1.04,y+.13+j*.2,.36,.10,'#e3dfc5')}
+ }
+ for(const p of w.plots){const n=Number(p.id.slice(1));ground(c,p.x+.18,p.y+.18,p.w-.32,p.h-.32,p.kind==='vacant'?'#a2ac78':p.kind==='housing'?'#a3aa7f':'#b7ae93');
+  if(p.kind==='vacant'){for(let j=0;j<35;j++){const a=p.x+.25+noise(n*37+j)*3.4,b=p.y+.25+noise(n*62+j)*3.4;ground(c,a,b,.14+noise(n+j)*.20,.08,'#7e965a80')}if(n%3===0)tree(c,p.x+3.11,p.y+1.1,n,.58);if(n%4===0)tree(c,p.x+1.15,p.y+3.12,n,.45)}
+  else {ground(c,p.x+.18,p.y+.17,.26,3.64,'#ccc4ad');ground(c,p.x+.17,p.y+3.48,3.63,.27,'#ccc4ad');
+   if(p.kind==='supply'){for(let k=0;k<3;k++)ground(c,p.x+.35+k*1.13,p.y+3.54,.82,.08,'#ddd2b1')}
+   if(p.kind==='housing'&&n%4===0){ground(c,p.x+.25,p.y+.25,3.50,3.48,'#8da26c');ground(c,p.x+1.74,p.y+2.75,.48,1.03,'#c6b895')}
+   if(p.kind==='food'||p.kind==='retail'){for(let i=0;i<4;i++)ground(c,p.x+.37+i*.84,p.y+3.55,.59,.21,'#d6c9aa')}
+  }
+ }
+ // Rows of textured grass flecks are drawn once into the static landscape raster.
+ for(let i=0;i<650;i++){const x=noise(i*11)*66-3,y=noise(i*17)*66-3;if(x>=0&&y>=0&&x<60&&y<60)continue;ground(c,x,y,.18,.09,'#516c4640')}
+}
+function scenery(c      ,w      ){const k=w.plots.map(p=>p.kind[0]).join('')+':'+(w.advanced.transport?.levels??[]).join(',');
+ if(typeof document==='undefined'||!document.createElement){districtGround(c,w);return}
+ if(!landscapeCache||landscapeCache.world!==w||landscapeCache.key!==k){const a=document.createElement('canvas');a.width=2048;a.height=1376;const ctx=a.getContext('2d') ;ctx.setTransform(32,0,0,32,0,0);districtGround(ctx,w);landscapeCache={world:w,key:k,canvas:a}}
+ c.drawImage(landscapeCache.canvas,0,0,64,43);
+}
+function cachedBuilding(c      ,p     ,tier       ){const key=p.id+':'+p.kind+':'+tier;
+ if(typeof document==='undefined'||!document.createElement){paintBuilding(c,p,tier);return}
+ let item=silhouetteCache.get(key);
+ if(!item){const a=document.createElement('canvas');a.width=240;a.height=300;const ctx=a.getContext('2d') ,q=isoProject(p.x+2,p.y+2),left=q.x-2.5,top=q.y-4.6;ctx.setTransform(48,0,0,48,-left*48,-top*48);paintBuilding(ctx,p,tier);item={canvas:a,left,top,width:5,height:6.25};if(silhouetteCache.size>600)silhouetteCache.clear();silhouetteCache.set(key,item)}
+ c.drawImage(item.canvas,item.left,item.top,item.width,item.height)
+}
+                                                                                   
+                                          
+/** Movement is interpolated along sampled, real simulation path cells, never an economic simulation. */
+function actorPose(path        ,fraction       ,phase       )          {
+ const safe=path.length?path:[{x:0,y:0}],t=Math.max(0,Math.min(1,fraction))*(safe.length-1),i=Math.floor(t),p=safe[i] ,q=safe[Math.min(i+1,safe.length-1)] ,f=t-i;
+ return {position:{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f},moving:safe.length>1,direction:{x:q.x-p.x,y:q.y-p.y},phase};
+}
+function pedestrian(c      ,citizen        ,pose          ,selected        ){
+ const n=Number(citizen.id.slice(1)),x=pose.position.x+.5+(n%4-1.5)*.085,y=pose.position.y+.5+(Math.floor(n/4)%3-1)*.075,q=isoProject(x,y);
+ const bob=pose.moving?Math.sin(pose.phase*9+n)*.025:0,stride=pose.moving?Math.sin(pose.phase*11+n)*.073:0;
+ c.fillStyle='#26312650';c.beginPath();c.ellipse(q.x,q.y,.12,.056,0,0,Math.PI*2);c.fill();
+ if(selected){c.beginPath();c.ellipse(q.x,q.y,.23,.11,0,0,Math.PI*2);c.strokeStyle='#fff3aa';c.lineWidth=.05;c.stroke()}
+ const skin=['#e0b48e','#b78661','#94694b','#f1d0a1'][n%4] ;
+ const line=(x1       ,y1       ,x2       ,y2       ,col       ,width       )=>{c.beginPath();c.moveTo(q.x+x1,q.y+y1);c.lineTo(q.x+x2,q.y+y2);c.lineWidth=width;c.strokeStyle=col;c.stroke()};
+ line(-.045,-.15,-.045+stride,.01,'#353d40',.055);line(.045,-.15,.045-stride,.005,'#343c40',.055);
+ line(0,-.15,0,-.34+bob,shirts[n%shirts.length] ,.145);line(-.07,-.30+bob,-.1-stride*.35,-.13,skin,.043);line(.07,-.30+bob,.1+stride*.35,-.13,skin,.043);
+ c.beginPath();c.arc(q.x,q.y-.40+bob,.073,0,Math.PI*2);c.fillStyle=skin;c.fill();c.beginPath();c.arc(q.x,q.y-.421+bob,.071,Math.PI,Math.PI*2);c.fillStyle='#514034';c.fill();
+ if(citizen.activity==='shop'){c.fillStyle='#d5b27e';c.fillRect(q.x+.09,q.y-.17,.08,.10)}
+}
+function truck(c      ,v                                           ){const x=v.position.x+.5,y=v.position.y+.5,i=Math.min(v.path.length-2,Math.floor(v.progress*(v.path.length-1))),p=v.path[Math.max(0,i)] ,q=v.path[Math.max(0,i+1)]??p,alongX=Math.abs(q.x-p.x)>=Math.abs(q.y-p.y),length=.73,width=.39,positive=alongX?q.x>=p.x:q.y>=p.y;
+ const ax=x-(alongX?length:width)/2,ay=y-(alongX?width:length)/2,wx=alongX?length:width,wy=alongX?width:length;
+ ground(c,ax-.04,ay-.04,wx+.10,wy+.10,'#29312b70');block(c,ax,ay,wx,wy,0,.12,'#353e3f','#262e30','#333a38');
+ const body=freightColour(v.kind),cw=alongX?.24:width,cd=alongX?width:.24;
+ const cabx=alongX&&positive?ax+wx-cw:ax,caby=!alongX&&positive?ay+wy-cd:ay;
+ block(c,ax+(alongX&&!positive?cw:0),ay+(!alongX&&!positive?cd:0),alongX?wx-cw:wx,alongX?wy:wy-cd,.12,.30,body,'#777e79','#f1e3ba');
+ block(c,cabx,caby,cw,cd,.12,.24,'#e3e0c6','#a9b5b1','#fdf2d7');
+ if(alongX)shape(c,[[cabx+cw,caby,.22],[cabx+cw,caby+cd,.22],[cabx+cw,caby+cd,.32],[cabx+cw,caby,.32]],'#477382');else shape(c,[[cabx,caby+cd,.22],[cabx+cw,caby+cd,.22],[cabx+cw,caby+cd,.32],[cabx,caby+cd,.32]],'#477382');
+}
+function drawNewCity(c      ,w      ,overlay       ,colour                 ,selected                 ,agents        ,visualTick       ,showFreight        ,poses         ,hover        ){
+ scenery(c,w);const objects                    =[];
+ for(const p of w.plots){const n=Number(p.id.slice(1)),tier=developmentLevel(w,p);
+  if(overlay!=='land'){c.globalAlpha=.56;ground(c,p.x+.12,p.y+.12,3.76,3.76,colour(p));c.globalAlpha=1}
+  if(p.owner==='player'||p.id===selected||p.id===hover)ground(c,p.x+.02,p.y+.02,3.96,3.96,'#ffffff00',0,p.id===selected?'#ffe68d':p.id===hover?'#fff5cc':'#eacb6d');
+  if(p.kind!=='vacant')objects.push([p.x+p.y+5.8,()=>{cachedBuilding(c,p,tier);if(w.advanced.developments?.[p.id]?.project){const x=p.x+.43,y=p.y+.42,h=architectureHeight(p,tier)+.8;for(let i=0;i<3;i++){edge(c,[x+i*1.5,y+3,0],[x+i*1.5,y+3,h],'#e3ae51',.042);edge(c,[x,y+3,i*.46],[x+3,y+3,i*.46],'#e3ae51',.035)}const q=isoProject(p.x+2,p.y+2);c.fillStyle='#eac15e';c.fillRect(q.x-.42,q.y-h-.3,.84,.3);c.fillStyle='#433e2a';c.font='bold .19px system-ui';c.textAlign='center';c.fillText('WORKS',q.x,q.y-h-.09)}}]);
+  if(p.kind==='vacant'&&(p.owner==='player'||p.id===hover||p.id===selected)){const q=isoProject(p.x+2,p.y+2);c.font='bold .33px system-ui';c.textAlign='center';c.fillStyle='#3e5137';c.fillText(p.owner==='player'?'OWNED':'FOR SALE',q.x,q.y+.06)}
+  if(p.id===selected||p.owner==='player'){const q=isoProject(p.x+2,p.y+2);objects.push([p.x+p.y+8.1,()=>{c.fillStyle='#363e35';c.fillRect(q.x-.41,q.y+1.06,.82,.31);c.font='bold .22px system-ui';c.fillStyle='#f2d595';c.textAlign='center';c.fillText(p.id,q.x,q.y+1.29)}])}
+  if(p.kind==='vacant'&&n%9===0){const q=isoProject(p.x+2.9,p.y+3.35);c.fillStyle='#80684a';c.fillRect(q.x-.04,q.y-.25,.08,.25);c.fillStyle='#e4c578';c.fillRect(q.x-.16,q.y-.41,.32,.18)}
+ }
+ if(agents)for(const citizen of w.citizens){const pose=poses?.get(citizen.id)??{position:citizen.position,moving:false,direction:{x:0,y:0},phase:0};objects.push([pose.position.x+pose.position.y+1,()=>pedestrian(c,citizen,pose,selected===citizen.id)])}
+ if(showFreight)for(const v of freightVehicles(w,visualTick))objects.push([v.position.x+v.position.y+1.05,()=>truck(c,v)]);
+ for(const [,paint] of objects.sort((a,b)=>a[0]-b[0]))paint();
+}
+/** Small original raster command icons, with a shared embossed brass palette. */
+function drawCommandIcon(ctx      ,kind       ){
+ const C='#e7ca8a',D='#8e815b',G='#aeb99b',B='#86a5aa',R='#b26c50',K='#344139';
+ function r(x       ,y       ,w       ,h       ,c       ){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+ function path(points           ,colour       ){ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(points[0] [0] ,points[0] [1] );for(const p of points.slice(1))ctx.lineTo(p[0] ,p[1] );ctx.closePath();ctx.fill()}
+ function wheel(x       ,y       ){ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=K;ctx.fill();ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fillStyle=C;ctx.fill()}
+ ctx.clearRect(0,0,32,30);
+ if(kind==='portfolio'){r(5,12,21,14,G);path([[3,13],[15,3],[29,13]],R);r(8,15,5,5,B);r(20,15,4,5,B);r(14,18,5,8,D);r(3,26,27,2,C)}
+ else if(kind==='industry'){r(3,13,26,13,G);path([[3,13],[11,7],[11,13],[19,7],[19,13],[29,13]],D);r(24,2,4,11,R);r(6,17,6,6,B);r(14,17,6,6,B);r(23,17,3,9,K)}
+ else if(kind==='transport'){r(3,10,17,12,C);r(20,14,9,8,G);r(22,14,5,4,B);r(2,22,28,2,D);wheel(8,24);wheel(24,24)}
+ else if(kind==='city'){path([[2,11],[16,2],[30,11]],C);r(4,11,24,3,D);for(let i=0;i<4;i++)r(6+i*6,14,3,11,G);r(3,25,26,3,C)}
+ else if(kind==='corporate'){r(4,10,25,17,D);r(5,11,23,13,C);r(11,6,12,5,C);r(13,8,8,2,K);r(5,17,23,2,D);r(14,16,5,5,B)}
+ else if(kind==='regions'){ctx.beginPath();ctx.arc(16,15,12,0,Math.PI*2);ctx.fillStyle=B;ctx.fill();ctx.strokeStyle=C;ctx.lineWidth=1.4;ctx.stroke();ctx.beginPath();ctx.ellipse(16,15,5,12,0,0,Math.PI*2);ctx.stroke();r(5,14,22,1.5,C);r(8,8,16,1,C);r(8,21,16,1,C)}
+ else if(kind==='scenario'){r(7,3,3,25,C);path([[10,4],[28,4],[23,10],[28,16],[10,16]],R);r(3,26,12,2,D)}
+ else if(kind==='economy'||kind==='dashboard'){r(3,4,2,24,D);r(3,26,26,2,D);r(8,17,5,9,G);r(15,12,5,14,B);r(22,5,5,21,C)}
+ else if(kind==='journal'){r(5,3,23,25,D);r(8,4,20,22,C);r(10,6,2,18,R);for(let i=0;i<4;i++)r(14,8+i*4,11,1,K)}
+ else if(kind==='debug'){path([[4,4],[28,4],[27,17],[16,28],[5,17]],G);path([[9,14],[14,19],[24,8],[26,10],[14,23],[7,16]],C)}
+ else {ctx.beginPath();ctx.arc(13,12,8,0,Math.PI*2);ctx.strokeStyle=C;ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(19,18);ctx.lineTo(28,27);ctx.strokeStyle=D;ctx.lineWidth=4;ctx.stroke();r(11,9,4,7,B)}
+}
+
 class Engine {
           world      ;
          roads            ;
@@ -962,7 +1152,9 @@ function decode(raw       )      {
 
 
 
-let engine=new Engine(),running=false,speed=1,panel='dashboard',selection                                       =null,zoom=1,panX=0,panY=0,dirty=true,query='',lastTickClock=Date.now(),lastDraw=0;
+
+let engine=new Engine(),running=false,speed=1,panel='dashboard',selection                                       =null,zoom=1,panX=0,panY=0,dirty=true,query='',lastTickClock=Date.now(),lastDraw=0,hoverPlot                 ;
+let actorPaths=new Map                                          (),poseCache        =new Map();
 const $=                                   (id       )=>document.getElementById(id)     ;
 const canvas=$                   ('map'),ctx=canvas.getContext('2d') ;
 const colours                      ={housing:'#7897b3',food:'#d4a75c',retail:'#83b690',supply:'#aa9280',civic:'#b39ccf',vacant:'#526361'};
@@ -970,15 +1162,18 @@ const districtColours=['#6f92b2','#c5a568','#ad8e7d','#94b38f'];
 const fmt=(n       )=>'$'+(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const escape=(v        )=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ));
 const w=()=>engine.world;
+function showPanel(){const el=$('management-drawer');if(el.classList.remove)el.classList.remove('closed');if(typeof window!=='undefined'&&window.innerWidth<=760&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
 function status(s       ,error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
 function metric(label       ,value        ){return '<div class="metric"><span>'+escape(label)+'</span><b>'+escape(value)+'</b></div>'}
-function select(type                 ,id       ){selection={type,id};panel='inspect';updateTabs();renderPanel();dirty=true}
+function select(type                 ,id       ){selection={type,id};panel='inspect';showPanel();$('panel').scrollTop=0;updateTabs();renderPanel();updateQuick();dirty=true}
 function updateTabs(){document.querySelectorAll                   ('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel))}
-function setRunning(n        ){running=n;$('pause').textContent=n?'Pause':'Run';$('pause').setAttribute('aria-pressed',String(n))}
-function tick(n       ){engine.step(n);lastTickClock=Date.now();render()}
+function setRunning(n        ){running=n;dirty=true;$('pause').textContent=n?'Pause':'Run';$('pause').setAttribute('aria-pressed',String(n))}
+function tick(n       ){const old=running&&n<=5?new Map(w().citizens.map(c=>[c.id,{position:{...c.position},path:c.path.slice()}])):null;engine.step(n);actorPaths.clear();if(old){const roads=new Set(w().roads);for(const c of w().citizens){const a=old.get(c.id);if(!a||key(a.position)===key(c.position))continue;const j=a.path.findIndex(p=>key(p)===key(c.position));const path=j>=0?a.path.slice(0,j+1):route(roads,a.position,c.position);if(path.length)actorPaths.set(c.id,[a.position,...path])}}lastTickClock=Date.now();render()}
+function cameraCentre(x       ,y       ){const q=isoMode()?isoProject(x,y):{x,y};const s=canvas.width/SIZE*zoom;panX=canvas.width/2-q.x*s;panY=canvas.height/2-q.y*s;dirty=true}
+function resizeCanvas(){const rect=canvas.getBoundingClientRect();if(rect.width>0&&rect.height>0){canvas.width=Math.round(rect.width*1.4);canvas.height=Math.round(rect.height*1.4)}}
 function isoMode(){return $                   ('map-view').value==='iso'}
-function resetCamera(){zoom=1;panX=panY=0;canvas.height=isoMode()?Math.round(canvas.width*2/3):canvas.width;dirty=true}
-function replace(world      ){engine=new Engine(world);selection=null;query='';panel='dashboard';updateTabs();$                  ('seed').value=String(world.seed);setRunning(false);resetCamera();render()}
+function resetCamera(fit=false){resizeCanvas();const base=Math.min(1,canvas.height/(canvas.width*(isoMode()?43/64:1)));zoom=isoMode()&&!fit?base*1.72:base;cameraCentre(30,30);dirty=true}
+function replace(world      ){engine=new Engine(world);selection=null;query='';actorPaths.clear();hoverPlot=undefined;panel='dashboard';updateTabs();$                  ('seed').value=String(world.seed);setRunning(false);resetCamera();render()}
 function plotColour(p     ){const overlay=$                   ('overlay').value;const b=w().businesses.find(b=>b.plot===p.id&&!b.retired);
  if(overlay==='ownership')return p.owner==='player'?'#e5cb75':p.owner==='available'?'#53716c':'#46524f';
  if(overlay==='district')return districtColours[p.district] ;
@@ -987,14 +1182,15 @@ function plotColour(p     ){const overlay=$                   ('overlay').value;
  if(overlay==='stock')return b?b.stock===0?'#b86f66':b.stock<10?'#c5a568':'#83b690':'#46524f';
  return colours[p.kind] ;
 }
-function draw(){dirty=false;lastDraw=Date.now();const visualTick=w().tick+(running?Math.min(.95,(lastDraw-lastTickClock)/350):0);const S=canvas.width/SIZE;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#111b20';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(S*zoom,0,0,S*zoom,panX,panY);
- if(isoMode()){drawIsometric(ctx,w(),$                   ('overlay').value,plotColour,selection?.id,$                  ('agents').checked,visualTick,$                  ('freight').checked);ctx.setTransform(1,0,0,1,0,0);return}
+function draw(){dirty=false;lastDraw=Date.now();const visualTick=w().tick+(running?Math.min(.95,(lastDraw-lastTickClock)/350):0);const S=canvas.width/SIZE;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#8d9f72';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(S*zoom,0,0,S*zoom,panX,panY);
+ if(isoMode()){poseCache=new Map();if(running){const fraction=Math.max(0,Math.min(1,(lastDraw-lastTickClock)/350));for(const [id,path] of actorPaths)poseCache.set(id,actorPose(path,fraction,lastDraw/1000))}
+ drawNewCity(ctx,w(),$                   ('overlay').value,plotColour,selection?.id,$                  ('agents').checked,visualTick,$                  ('freight').checked,poseCache,hoverPlot);ctx.setTransform(1,0,0,1,0,0);canvas.dataset.moving=String(poseCache.size);canvas.dataset.freight=String(freightVehicles(w(),visualTick).length);drawMinimap();return}
  ctx.fillStyle='#354748';ctx.fillRect(0,0,SIZE,SIZE);for(const n of w().roads){ctx.fillStyle=roadColour(w(),{x:n%SIZE,y:Math.floor(n/SIZE)},'#24343c');ctx.fillRect(n%SIZE,Math.floor(n/SIZE),1,1)}
  for(const p of w().plots){ctx.fillStyle=plotColour(p);ctx.fillRect(p.x+.1,p.y+.1,p.w-.2,p.h-.2);ctx.strokeStyle=selection?.type==='plot'&&selection.id===p.id?'#fff0a0':p.owner==='player'?'#f3d274':'#172127';ctx.lineWidth=selection?.id===p.id||p.owner==='player'?0.18:0.065;ctx.strokeRect(p.x+.1,p.y+.1,p.w-.2,p.h-.2);
  ctx.fillStyle='#14232a';ctx.font='bold 0.78px system-ui';ctx.textAlign='center';ctx.fillText(p.kind==='vacant'?'—':({housing:'H',food:'F',retail:'R',supply:'S',civic:'C'}                         )[p.kind] ,p.x+2,p.y+1.8);ctx.font='0.58px system-ui';ctx.fillText(p.id,p.x+2,p.y+2.9)}
  if($                  ('agents').checked){for(const c of w().citizens){ctx.beginPath();ctx.fillStyle=c.activity==='work'?'#a8e1af':c.activity==='shop'?'#ffe095':c.activity==='commute'||c.activity==='return'?'#c0dce6':'#b9bbc1';const offsetX=((Number(c.id.slice(1))%3)-1)*.18,offsetY=((Number(c.id.slice(1))%5)-2)*.09;ctx.arc(c.position.x+.5+offsetX,c.position.y+.5+offsetY,selection?.id===c.id?0.34:0.18,0,Math.PI*2);ctx.fill();if(selection?.id===c.id){ctx.strokeStyle='#fff0a0';ctx.lineWidth=.13;ctx.stroke();ctx.beginPath();ctx.moveTo(c.position.x+.5,c.position.y+.5);for(const p of c.path)ctx.lineTo(p.x+.5,p.y+.5);ctx.stroke()}}}
  if($                  ('freight').checked)for(const v of freightVehicles(w(),visualTick)){ctx.fillStyle=freightColour(v.kind);ctx.fillRect(v.position.x+.13,v.position.y+.28,.74,.44)}
- ctx.setTransform(1,0,0,1,0,0);
+ ctx.setTransform(1,0,0,1,0,0);drawMinimap();
 }
 function renderPanel(){
  const world=w(), el=$('panel');let html='';
@@ -1035,11 +1231,11 @@ function render(){
  const overlay=$                   ('overlay').value;const legend=overlay==='land'?Object.entries(colours):overlay==='district'?world.districts.map((n,i)=>[n,districtColours[i] ]):overlay==='ownership'?[['Your property','#e5cb75'],['Available','#53716c'],['Other','#46524f']]:[['Low / closed','#b86f66'],['Medium','#c5a568'],['High / full','#83b690'],['Not applicable','#46524f']];
  if($                  ('freight').checked)legend.push(['Local cargo','#f0ce76'],['Inbound cargo','#6de2eb'],['Outbound cargo','#ec9be0']);
  $('legend').innerHTML=legend.map(([l,c])=>'<span><i class="swatch" style="background:'+c+'"></i>'+escape(l)+'</span>').join('');
- renderPanel();dirty=true;
+ renderPanel();updateQuick();dirty=true;
 }
 $('pause').onclick=()=>setRunning(!running);$('step').onclick=()=>{setRunning(false);tick(1)};$('day').onclick=()=>{setRunning(false);tick(48)};$('midnight').onclick=()=>{setRunning(false);tick(48-w().tick%48)};
  document.querySelectorAll                   ('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(v=>v.classList.toggle('active',v===b))});
- document.querySelectorAll                   ('[data-panel]').forEach(b=>b.onclick=()=>{panel=b.dataset.panel ;updateTabs();renderPanel()});
+ document.querySelectorAll                   ('[data-panel]').forEach(b=>b.onclick=()=>{panel=b.dataset.panel ;showPanel();$('panel').scrollTop=0;updateTabs();renderPanel();dirty=true});
  $('map-view').onchange=()=>{resetCamera();render()};$('overlay').onchange=render;$('agents').onchange=()=>{dirty=true};$('freight').onchange=render;
  $('panel').addEventListener('focusin',e=>{if((e.target               ).closest('.manage'))setRunning(false)});
  $('panel').addEventListener('click',e=>{const b=(e.target               ).closest                   ('button');if(!b)return;if(b.dataset.action){manageAction(b.dataset.action);return}if(b.dataset.jump){panel=b.dataset.jump;updateTabs();renderPanel();return}if(b.dataset.citizen)select('citizen',b.dataset.citizen);if(b.dataset.plot)select('plot',b.dataset.plot);if(b.id==='audit'){const result=engine.audit();$('audit-result').textContent=result.length?result.join('; '):'PASS — journal and entity references reconcile';$('audit-result').className=result.length?'bad':'ok'}});
@@ -1049,15 +1245,26 @@ $('pause').onclick=()=>setRunning(!running);$('step').onclick=()=>{setRunning(fa
  $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([encode(w())],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='civic-ledger-day-'+(Math.floor(w().tick/48)+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);status('Save export prepared.')};
  $('import').onclick=()=>$                  ('file').click();$                  ('file').onchange=async()=>{try{const f=$                  ('file').files?.[0];if(!f)return;replace(decode(await f.text()));status('Imported '+f.name)}catch(e){status('Import rejected: '+(e         ).message,true)}finally{$                  ('file').value=''}};
  $('new').onclick=()=>{const seed=Number($                  ('seed').value);if(!Number.isInteger(seed)||seed<1||seed>4294967295){status('Seed must be 1–4294967295.',true);return}if((w().tick>0||w().plots.some(p=>p.owner==='player'))&&!confirm('Start a new world? Unsaved progress will be lost.'))return;replace(new Engine(seed).world);status('New world generated with seed '+seed)};
- function zoomAt(f       ,x=canvas.width/2,y=canvas.height/2){const old=zoom;zoom=Math.max(.8,Math.min(4,zoom*f));panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;dirty=true}
- $('zoomin').onclick=()=>zoomAt(1.25);$('zoomout').onclick=()=>zoomAt(.8);$('fit').onclick=resetCamera;
- function pixel(e                        ){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+ function zoomAt(f       ,x=canvas.width/2,y=canvas.height/2){const old=zoom;zoom=Math.max(.45,Math.min(4,zoom*f));panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;dirty=true}
+ $('zoomin').onclick=()=>zoomAt(1.25);$('zoomout').onclick=()=>zoomAt(.8);$('fit').onclick=()=>resetCamera(true);$('focus-city').onclick=()=>resetCamera();$('close-panel').onclick=()=>{const el=$('management-drawer');if(el.classList.add)el.classList.add('closed')};
+ function mapHit(x       ,y       )               {
+ const p=isoMode()?isoUnproject(x,y):{x,y};
+ if(!isoMode())return w().plots.find(s=>p.x>=s.x&&p.x<s.x+s.w&&p.y>=s.y&&p.y<s.y+s.h);
+ // Use projected building silhouette; reverse depth order avoids selecting an obscured rear building.
+ for(const s of [...w().plots].filter(a=>a.kind!=='vacant').sort((a,b)=>b.x+b.y-a.x-a.y)){const center=isoProject(s.x+2,s.y+2),dx=Math.abs(x-center.x),dy=y-center.y,h=architectureHeight(s,developmentLevel(w(),s))+.5;if(dx<1.38&&dy<.63-dx*.45&&dy> -h-.69+dx*.46)return s}
+ return w().plots.find(s=>p.x>=s.x&&p.x<s.x+s.w&&p.y>=s.y&&p.y<s.y+s.h);
+}
+function pixel(e                        ){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
  let drag                                                           =null;
  canvas.onpointerdown=e=>{if(e.button!==0)return;const p=pixel(e);drag={...p,px:panX,py:panY,moved:false};canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drag)return;const p=pixel(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>5)drag.moved=true;if(drag.moved){panX=drag.px+p.x-drag.x;panY=drag.py+p.y-drag.y;dirty=true}};
- canvas.onpointercancel=()=>{drag=null};canvas.onpointerup=e=>{if(!drag)return;const was=drag.moved;drag=null;if(was)return;const p=pixel(e),s=canvas.width/SIZE*zoom,x=(p.x-panX)/s,y=(p.y-panY)/s;const target=isoMode()?isoUnproject(x,y):{x,y};const hit=isoMode()?isoHit(w(),x,y):w().plots.find(p=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h);if(hit){select('plot',hit.id);return}if($                  ('agents').checked){const c=w().citizens.find(c=>Math.hypot(c.position.x+.5-target.x,c.position.y+.5-target.y)<.6);if(c)select('citizen',c.id)}};
+ canvas.onpointermove=e=>{if(!drag){const p=pixel(e),s=canvas.width/SIZE*zoom,hit=mapHit((p.x-panX)/s,(p.y-panY)/s);hoverPlot=hit?.id;const tip=$('map-tooltip');if(hit){const firm=w().businesses.find(b=>b.plot===hit.id&&!b.retired);tip.innerHTML=escape(firm?.name??(hit.kind==='vacant'?'Available plot':hit.kind))+'<small>'+escape(w().districts[hit.district])+' · '+escape(hit.owner)+'</small>';tip.hidden=false;if(tip.style){tip.style.left=Math.min(e.offsetX+15,canvas.getBoundingClientRect().width-155)+'px';tip.style.top=Math.max(0,e.offsetY-43)+'px'}}else tip.hidden=true;dirty=true;return}const p=pixel(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>5)drag.moved=true;if(drag.moved){panX=drag.px+p.x-drag.x;panY=drag.py+p.y-drag.y;dirty=true}};
+ canvas.onpointerleave=()=>{hoverPlot=undefined;$('map-tooltip').hidden=true;dirty=true};canvas.onpointercancel=()=>{drag=null};canvas.onpointerup=e=>{if(!drag)return;const was=drag.moved;drag=null;if(was)return;const p=pixel(e),s=canvas.width/SIZE*zoom,x=(p.x-panX)/s,y=(p.y-panY)/s;const target=isoMode()?isoUnproject(x,y):{x,y};const hit=mapHit(x,y);if(hit){select('plot',hit.id);return}if($                  ('agents').checked){const c=w().citizens.find(c=>Math.hypot(c.position.x+.5-target.x,c.position.y+.5-target.y)<.6);if(c)select('citizen',c.id)}};
  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=pixel(e);zoomAt(e.deltaY<0?1.12:1/1.12,p.x,p.y)},{passive:false});canvas.onkeydown=e=>{const d                        ={ArrowUp:[0,24],ArrowDown:[0,-24],ArrowLeft:[24,0],ArrowRight:[-24,0]};if(d[e.key]){e.preventDefault();panX+=d[e.key] [0] ;panY+=d[e.key] [1] ;dirty=true}};
- setInterval(()=>{if(running)tick(speed)},350);function frame(){if(dirty||(running&&Date.now()-lastDraw>=85))draw();requestAnimationFrame(frame)}loadArt(()=>{dirty=true;if(typeof document!=='undefined'&&artReady())$('art-status').textContent='Kenney city assets loaded'});resetCamera();render();frame();
+ setInterval(()=>{if(running)tick(speed)},350);function frame(){if(dirty||(running&&Date.now()-lastDraw>=40))draw();requestAnimationFrame(frame)}loadArt(()=>{dirty=true;if(typeof document!=='undefined'&&artReady())$('art-status').textContent='Original city art · assets loaded'});$('minimap').onclick=e=>{const r=$('minimap').getBoundingClientRect();cameraCentre((e.clientX-r.left)/r.width*SIZE,(e.clientY-r.top)/r.height*SIZE)};
+ $('quick-action').addEventListener('click',e=>{const b=(e.target               ).closest                   ('button');if(!b)return;showPanel();if(b.dataset.jump){panel=b.dataset.jump;updateTabs();renderPanel();return}if(b.dataset.focus&&selection?.type==='plot'){const plot=w().plots.find(p=>p.id===selection?.id);if(plot){zoom=Math.max(zoom,1.8);cameraCentre(plot.x+2,plot.y+2);if(canvas.width>950)panX-=canvas.width*.12;draw()}return}if(b.dataset.action)manageAction(b.dataset.action);else if(selection){panel='inspect';updateTabs();renderPanel()}});
+ if(typeof window!=='undefined')window.addEventListener('resize',()=>{resetCamera();render()});
+ if(typeof document!=='undefined'&&document.createElement)document.querySelectorAll                   ('[data-panel]').forEach(b=>{const slot=b.querySelector('.tool-icon');if(!slot)return;const icon=document.createElement('canvas');icon.width=32;icon.height=30;icon.className='command-icon';const c=icon.getContext('2d');if(c){drawCommandIcon(c,b.dataset.panel );slot.textContent='';slot.appendChild(icon)}});
+ resetCamera();render();frame();
 
 function renovationPanel(p     ){const world=w(),level=developmentLevel(world,p),job=world.advanced.developments?.[p.id]?.project;return '<div class="manage"><h3>Building development</h3>'+metric('Development tier',level+' / 3')+(job?metric('Renovation ETA',Math.ceil((job.completeTick-world.tick)/48*24)+' hours'):'')+(p.owner==='player'&&!job&&level<3?'<p class="muted">'+(p.kind==='housing'?'Adds two household spaces; existing leases are unchanged.':'Adds one workplace (up to 12) and improves quality by 10; update staffing target separately.')+'</p><button data-action="renovate">Renovate · '+fmt(renovationCost(p,level))+' · '+(level===1?2:4)+' days</button>':'')+'</div>'}
 function management(p     ,b                                      )       {
@@ -1171,5 +1378,18 @@ function scenarioPanel(){
 
 function transportPanel(){const world=w(),vehicles=freightVehicles(world);const name=(id       )=>world.businesses.find(b=>b.id===id)?.name??world.advanced.regional.cities.find(c=>c.id===id)?.name??id;
  return '<h2>Transport & logistics</h2>'+metric('Municipal treasury',fmt(world.ledger.balances.city ))+metric('Road investment',fmt(world.advanced.transport?.spending??0))+metric('Tracked consignments',vehicles.length)+'<div class="manage"><h3>District road improvements</h3>'+world.districts.map((d,i)=>metric(d,'Tier '+roadLevel(world,i)+' / 2'+(roadLevel(world,i)<2?' · '+fmt(roadCost(world,i)):' · complete'))).join('')+'<label>District <select id="road-district">'+world.districts.map((d,i)=>uiOption(String(i),d)).join('')+'</select></label><p class="muted">Each tier improves road travel speed and lowers freight costs and delays for receiving or exporting firms in that district. Paid from municipal funds.</p><button data-action="road-upgrade">Fund road improvement</button></div><h3>Live cargo routes</h3><p class="muted">Gold: local. Cyan: inbound. Pink: outbound. Vehicles represent actual consignments; earlier saves may have untracked departures.</p><div class="list">'+(vehicles.map(v=>metric(name(v.from)+' → '+name(v.to),v.quantity+' units · '+Math.max(0,v.eta-world.tick)*30+' min')).join('')||'<p class="muted">No tracked freight in transit. Advance time or dispatch a regional shipment.</p>')+'</div>';
+}
+
+function updateQuick(){
+ const el=$('quick-action');if(selection?.type!=='plot'){if(w().tick===0&&!w().plots.some(p=>p.owner==='player')){el.hidden=false;el.innerHTML='<strong>Start your enterprise</strong><small>Acquire a property and open your first business.</small><button data-jump="portfolio">Browse property</button><button data-jump="scenario">Choose campaign</button>'}else el.hidden=true;return}
+ const p=w().plots.find(p=>p.id===selection?.id);if(!p){el.hidden=true;return}
+ const b=w().businesses.find(b=>b.plot===p.id&&!b.retired);el.hidden=false;
+ const action=p.owner==='available'&&p.kind==='vacant'?'<button data-action="buy">Purchase '+fmt(landPrice(p,w()))+'</button>':p.owner==='independent'&&p.kind!=='vacant'&&p.kind!=='civic'?'<button data-action="acquire">Acquire '+fmt(propertyQuote(w(),p))+'</button>':'';
+ el.innerHTML='<strong>'+escape(b?.name??(p.kind==='vacant'?'Vacant property':p.kind+' property'))+'</strong><small>'+escape(w().districts[p.district])+' · '+escape(p.owner)+'</small>'+action+'<button data-open="inspect">Manage property</button><button data-focus="plot">Focus</button>';
+}
+function drawMinimap(){
+ const mini=$                   ('minimap'),mc=mini.getContext('2d');if(!mc)return;const scale=mini.width/SIZE;mc.setTransform(scale,0,0,scale,0,0);mc.fillStyle='#9ba579';mc.fillRect(0,0,SIZE,SIZE);mc.fillStyle='#676e63';for(const r of w().roads)mc.fillRect(r%SIZE,Math.floor(r/SIZE),1,1);for(const p of w().plots){mc.fillStyle=p.owner==='player'?'#e7bf63':p.kind==='vacant'?'#aab47e':p.kind==='housing'?'#e1c19c':p.kind==='supply'?'#788a92':'#b86e55';mc.fillRect(p.x,p.y,4,4)}
+ const s=canvas.width/SIZE*zoom;const x0=-panX/s,y0=-panY/s,x1=(canvas.width-panX)/s,y1=(canvas.height-panY)/s;const a=isoMode()?isoUnproject(x0,y0):{x:x0,y:y0},b=isoMode()?isoUnproject(x1,y0):{x:x1,y:y0},c=isoMode()?isoUnproject(x1,y1):{x:x1,y:y1},d=isoMode()?isoUnproject(x0,y1):{x:x0,y:y1};mc.strokeStyle='#fff1c0';mc.lineWidth=.75;mc.beginPath();mc.moveTo(a.x,a.y);for(const p of [b,c,d])mc.lineTo(p.x,p.y);mc.closePath();mc.stroke();
+ if(canvas.dataset){canvas.dataset.scale=String(s);canvas.dataset.panX=String(panX);canvas.dataset.panY=String(panY)}
 }
 </script></body></html>
