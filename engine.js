@@ -1,0 +1,196 @@
+                                                                     
+import {createWorld,CONFIG} from './world.js';
+import {transfer,auditLedger} from './ledger.js';
+import {nextRandom} from './random.js';
+import {key,route} from './navigation.js';
+import {validateWorld} from './validation.js';
+import {executePlayer,debt} from './player.js';
+import {RECIPE_YIELD,pipelineUnits,finishedCost,receiveMaterials,manufacture,tradeDebt,loanDue,serviceLoan} from './industry.js';
+import {executeCivic,firmPlan,productRule,fitsProduct,civicDaily,cityEvent} from './civic.js';
+                                             
+import {executeCorporate,corporateDaily,campaignBoost} from './corporate.js';
+                                                     
+import {executeGovernance,governanceDaily} from './governance.js';
+                                                       
+import {executeRegional,regionalTick,regionalDaily,runTradeOrders} from './regions.js';
+                                                  
+import {executeCampaign,updateCampaign} from './campaign.js';
+                                                   
+                                               
+import {executeDevelopment,developmentTick} from './development.js';
+                                                         
+import {executeTransport,transportSpeed,freightLevel} from './transport.js';
+                                                     
+import {marketProfile,dailyPortfolioMetrics} from './balance.js';
+export class Engine {
+          world      ;
+         roads            ;
+         plots             ;
+         citizens                ;
+         businesses                 ;
+         households                                    ;
+         routes=new Map                ();
+         previous           =null;
+ constructor(seedOrWorld             =2027){
+  this.world=typeof seedOrWorld==='number'?createWorld(seedOrWorld):seedOrWorld;
+  const w=this.world;this.roads=new Set(w.roads);this.plots=new Map(w.plots.map(p=>[p.id,p]));this.citizens=new Map(w.citizens.map(c=>[c.id,c]));this.businesses=new Map(w.businesses.map(b=>[b.id,b]));this.households=new Map(w.households.map(h=>[h.id,h]));
+ }
+         reindex(){const w=this.world;this.plots=new Map(w.plots.map(p=>[p.id,p]));this.businesses=new Map(w.businesses.map(b=>[b.id,b]));this.citizens=new Map(w.citizens.map(c=>[c.id,c]));this.households=new Map(w.households.map(h=>[h.id,h]));this.roads=new Set(w.roads)}
+ command(c                                                                                                                                  ){const snapshot=JSON.parse(JSON.stringify(this.world))         ;const next=JSON.parse(JSON.stringify(this.world))         ;const message=c.kind==='road-upgrade'?executeTransport(next,c):c.kind==='renovate'?executeDevelopment(next,c):c.kind==='scenario'?executeCampaign(next,c):['regional-policy','gateway','regional-trade','trade-order','cancel-order'].includes(c.kind)?executeRegional(next,c                   ):['regulation','civic-fund'].includes(c.kind)?executeGovernance(next,c                     ):['shares','group','treasury','competition','takeover','promotion'].includes(c.kind)?executeCorporate(next,c                    ):['specialise','warehouse','fleet','build-housing','growth','municipal'].includes(c.kind)?executeCivic(next,c                ):executePlayer(next,c                 );updateCampaign(next);const errors=auditWorld(next);if(errors.length)throw Error(errors[0]);this.previous=snapshot;Object.assign(this.world,next);this.reindex();return message}
+ get canUndo(){return this.previous!==null}
+ undo(){if(!this.previous)throw Error('No command to undo; time advancement clears undo');Object.assign(this.world,this.previous);this.previous=null;this.reindex()}
+         consume(b         ,quantity       ){finishedCost(b,quantity)}
+         settleDebt(b         ){
+  const f=b.finance;for(const [id,due] of Object.entries(f.wageDue)){const h=this.households.get(id) ;const amount=Math.min(due,this.cash(b.account));if(amount&&this.pay(b.account,h.account,amount,'wage arrears settlement')){b.expenses+=amount;f.wageDue[id]=due-amount;if(!f.wageDue[id])delete f.wageDue[id]}}
+  const fee=Math.min(f.feeDue,this.cash(b.account));if(fee&&this.pay(b.account,'city',fee,'fee arrears settlement')){f.feeDue-=fee;b.expenses+=fee}
+ }
+         cash(id   ){return this.world.ledger.balances[id] }
+         pay(from   ,to   ,amount       ,reason       ){return transfer(this.world.ledger,this.world.tick,from,to,amount,reason)}
+         event(kind       ,message       ){this.world.events.push({tick:this.world.tick,kind,message});if(this.world.events.length>300)this.world.events.shift()}
+         home(c        ){return this.plots.get(this.households.get(c.household) .home) }
+         travel(c        ,p     ,activity                    ){
+  const k=key(c.position)+':'+key(p.door);let path=this.routes.get(k);if(!path){path=route(this.roads,c.position,p.door);if(this.routes.size>10000)this.routes.clear();this.routes.set(k,path)}
+  c.path=path.slice();c.target=p.id;c.activity=activity;
+ }
+         hire(){
+  const w=this.world;const g=w.advanced.governance;if(g.active)for(const b of w.businesses.filter(b=>!b.retired)){if(b.wage<g.minimumWage){b.wage=g.minimumWage;g.violations++}}
+  const active=w.businesses.filter(b=>!b.retired).sort((a,b)=>b.wage-a.wage||a.id.localeCompare(b.id)),limits=new Map               ();
+  for(const b of active){
+   this.settleDebt(b);
+   const affordable=b.enabled&&!b.loan?.defaulted&&b.readyTick<=w.tick?Math.min(b.staffTarget,Math.floor(Math.max(0,this.cash(b.account)-tradeDebt(b)-loanDue(b))/(b.wage*3))):0;
+   limits.set(b.id,affordable);
+   while(b.staff.length>affordable){const id=b.staff.pop() ;const c=this.citizens.get(id) ;c.employer=null;this.event('employment',c.name+' left '+b.name)}
+  }
+  const changed=new Set        (),mobility=w.tick>0&&w.tick%(48*7)===0;
+  const commute=(c        ,b         )=>{const p=this.plots.get(b.plot) ;return Math.abs(this.home(c).x-p.x)+Math.abs(this.home(c).y-p.y)};
+  for(const b of active){
+   const affordable=limits.get(b.id) ;
+   if(b.staff.length<affordable){
+    const applicants=w.citizens.filter(c=>{
+     if(changed.has(c.id)||c.employer===b.id)return false;if(!c.employer)return true;
+     const old=this.businesses.get(c.employer) ;return mobility&&b.wage-old.wage-20*(commute(c,b)-commute(c,old))>=500;
+    }).map(c=>({c,score:c.skill*.2-commute(c,b)+(c.employer?Math.min(25,(b.wage-this.businesses.get(c.employer) .wage)/200):2)})).sort((a,b)=>b.score-a.score||a.c.id.localeCompare(b.c.id));
+    while(b.staff.length<affordable&&applicants.length){
+     const c=applicants.shift() .c;if(c.employer){const old=this.businesses.get(c.employer) ;old.staff=old.staff.filter(id=>id!==c.id);w.jobSwitches++}
+     changed.add(c.id);b.staff.push(c.id);c.employer=b.id;this.event('employment',c.name+' joined '+b.name)
+    }
+   }
+  }
+  for(const b of active)b.open=b.staff.length>0&&b.enabled&&!b.loan?.defaulted;
+ }
+         procure(){
+  const w=this.world;
+  for(const b of w.businesses){
+   b.advertisingActive=false;if(b.retired||!b.open||!b.staff.length)continue;
+   if(b.advertising&&this.cash(b.account)>=b.staff.length*b.wage*2+b.advertising&&this.pay(b.account,'external',b.advertising,'advertising')){b.advertisingActive=true;b.finance.advertisingExpense+=b.advertising;b.expenses+=b.advertising}
+   const plan=firmPlan(w,b),yieldUnits=productRule(w,b).yield,target=Math.min(plan.warehouse,b.sector==='supply'?b.staff.length*8:b.sector==='food'?Math.max(40,b.staff.length*12):Math.max(24,b.staff.length*9));
+   const available=()=>Math.max(0,this.cash(b.account)-b.staff.length*b.wage-tradeDebt(b)-loanDue(b));
+   const need=()=>Math.max(0,Math.ceil((target-b.stock)/yieldUnits)-pipelineUnits(b));
+   if(b.sector!=='supply'){
+    const dest=this.plots.get(b.plot) ;
+    const distance=(d         )=>{const p=this.plots.get(d.plot) ;return Math.abs(p.door.x-dest.door.x)+Math.abs(p.door.y-dest.door.y)};
+    const level=freightLevel(w,b);
+    const depots=w.businesses.filter(d=>d.sector==='supply'&&d.open&&!d.retired&&d.stock>0&&fitsProduct(w,b,d)).sort((a,z)=>Math.ceil(a.price*.75)+distance(a)*4-(Math.ceil(z.price*.75)+distance(z)*4)||a.id.localeCompare(z.id));
+    for(const d of depots){const wholesale=Math.ceil(d.price*.75),freight=Math.ceil(distance(d)*4/(1+plan.fleet*.25+level*.15)),unit=wholesale+freight;
+     const qty=Math.min(need(),Math.floor(available()/unit),Math.max(0,d.stock-d.staff.length));
+     if(qty>0&&unit<=b.cost*yieldUnits*1.25&&this.pay(b.account,d.account,qty*wholesale,'local wholesale')){
+      if(freight)this.pay(b.account,'external',qty*freight,'freight charge');
+      this.consume(d,qty);d.sales+=qty;d.dailySales+=qty;d.revenue+=qty*wholesale;d.finance.localSales+=qty;
+      b.shipments.push({from:d.id,quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+2+Math.ceil(distance(d)/(10+plan.fleet*3+level*3))});b.finance.localPurchases+=qty;b.expenses+=qty*unit;
+     }
+    }
+   }
+   const unit=Math.ceil(b.cost*yieldUnits*marketProfile(w).input),qty=Math.min(need(),Math.floor(available()/unit));
+   if(qty&&this.pay(b.account,'external',qty*unit,'inventory import')){b.shipments.push({from:'external',quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+Math.max(3,10-plan.fleet-freightLevel(w,b))});b.expenses+=qty*unit}
+  }
+ }
+         shop(c        ,sector                )        {
+  const h=this.households.get(c.household) ;const options=this.world.businesses.filter(b=>b.sector===sector&&b.open&&b.staff.length>0&&b.stock>0&&b.dailySales<b.staff.length*(sector==='food'?12:9)&&this.cash(h.account)>=b.price&&(sector==='food'||this.cash(h.account)-b.price>=h.rent*2));
+  let best                   ;let score=-Infinity;const priceSensitivity=marketProfile(this.world).priceSensitivity;
+  for(const b of options){const p=this.plots.get(b.plot) ;const d=Math.abs(c.position.x-p.door.x)+Math.abs(c.position.y-p.door.y);const s=b.quality*0.4+campaignBoost(this.world,b)+(b.advertisingActive?Math.min(8,b.advertising/625):0)-b.price/100*c.priceSensitivity*priceSensitivity-d*0.55+nextRandom(this.world)*12;if(s>score){best=b;score=s}}
+  if(!best)return false;this.travel(c,this.plots.get(best.plot) ,'shop');return true;
+ }
+         arrive(c        ){
+  if(c.activity==='commute'){c.activity='work';return}
+  if(c.activity==='return'){c.activity='home';return}
+  if(c.activity!=='shop')return;
+  const w=this.world;const b=w.businesses.find(b=>b.plot===c.target&&!b.retired);const h=this.households.get(c.household) ;
+  if(b&&!b.retired&&b.open&&b.stock>0&&b.staff.length>0&&b.dailySales<b.staff.length*(b.sector==='food'?12:9)&&this.pay(h.account,b.account,b.price,'consumer '+b.sector)){
+   this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;c.satisfaction=Math.min(100,c.satisfaction+1);
+   if(b.sector==='food'){c.meals++;c.ateToday=true;w.daily.foodSales++}else{c.retailToday=true;w.daily.retailSales++}
+  }else if(b){b.lost++}
+  const hour=w.tick%48;
+  if(!c.ateToday&&hour<43&&this.shop(c,'food'))return;
+  if(c.ateToday&&!c.retailToday&&(Number(c.id.slice(1))+Math.floor(w.tick/48))%3===0&&hour<43&&this.shop(c,'retail'))return;
+  this.travel(c,this.home(c),'return');
+ }
+         closeDay(){
+  const w=this.world;
+  const profile=marketProfile(w);let exportDemand=Math.floor(160*profile.externalDemand);
+  for(const b of [...w.businesses].filter(b=>!b.retired).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id))){
+   // Export demand is explicitly outside the city. Goods must be held in inventory and staff must have attended.
+   if(b.sector==='supply'&&b.open){const attended=b.staff.filter(id=>this.citizens.get(id) .worked>=8).length;const qty=Math.min(exportDemand,b.stock,Math.floor(attended*4*Math.min(1,2200/b.price)));if(qty&&this.pay('external',b.account,qty*b.price,'goods export')){exportDemand-=qty;this.consume(b,qty);b.sales+=qty;b.dailySales+=qty;b.revenue+=qty*b.price}}
+   for(const id of b.staff){const c=this.citizens.get(id) ;const h=this.households.get(c.household) ;const wage=Math.round(b.wage*Math.min(1,c.worked/12));if(wage>0){b.finance.wageExpense+=wage;if(this.pay(b.account,h.account,wage,'wage'))b.expenses+=wage;else{b.finance.wageDue[h.id]=(b.finance.wageDue[h.id]??0)+wage;this.event('finance',b.name+' accrued unpaid wages')}}}
+   // Fixed operating charges, paid only if affordable; arrears surfaced rather than overdrafts.
+   if(b.open){const fee=Math.round(150*profile.fee);b.finance.feeExpense+=fee;if(this.pay(b.account,'city',fee,'business service charge'))b.expenses+=fee;else{b.finance.feeDue+=fee;this.event('finance',b.name+' accrued service charge')}}
+   if(b.loan){this.settleDebt(b);serviceLoan(w,b,true);if(b.loan?.defaulted){b.open=false;this.event('finance',b.name+' in loan default')}}
+  }
+  for(const c of w.citizens){const h=this.households.get(c.household) ;if(!c.employer)this.pay('external',h.account,Math.round(1600*profile.support),'external household support');if(!c.ateToday){c.missed++;w.daily.unmet++;c.satisfaction=Math.max(0,c.satisfaction-3)}c.worked=0;c.ateToday=false;c.retailToday=false}
+  for(const h of w.households){
+   const owned=this.plots.get(h.home) .owner==='player';
+   if(!this.pay(h.account,owned?'player':'landlord',h.rent,'household rent'))this.event('housing',h.id+' missed rent');
+   else if(owned){w.rentIncome+=h.rent;const fee=Math.floor(h.rent*.15);if(fee&&this.pay('player','external',fee,'property maintenance'))w.propertyMaintenance+=fee}
+  }
+  // Public and landlord spending leave the city as explicit service/import payments.
+  for(const id of ['city','landlord']){const amt=Math.floor(this.cash(id)*0.1);if(amt>0)this.pay(id,'external',amt,'external services')}
+  const report={day:Math.floor(w.tick/48)+1,employed:w.citizens.filter(c=>c.employer).length,foodSales:w.daily.foodSales,retailSales:w.daily.retailSales,unmet:w.daily.unmet,householdCash:w.households.reduce((a,h)=>a+this.cash(h.account),0),businessCash:w.businesses.reduce((a,b)=>a+this.cash(b.account),0),externalNet:w.openingExternal-this.cash('external'),transactions:w.ledger.entries.length,population:w.citizens.length};
+  w.reports.push(report);w.daily={foodSales:0,retailSales:0,unmet:0};this.event('daily','Day '+report.day+': '+report.foodSales+' meals, '+report.unmet+' unmet, '+report.employed+' employed');
+ }
+ step(count=1){
+  if(!Number.isSafeInteger(count)||count<0||count>48000)throw Error('Invalid step count');
+  if(count>0)this.previous=null;
+  for(let i=0;i<count;i++){
+   const w=this.world,t=w.tick%48;
+   developmentTick(w);regionalTick(w);if(t===0){this.hire();for(const b of w.businesses)b.dailySales=0;runTradeOrders(w,'import');this.procure()}
+   for(const b of w.businesses)receiveMaterials(b,w.tick)
+   for(const c of w.citizens){
+    if(t===14&&c.employer){const b=this.businesses.get(c.employer) ;this.travel(c,this.plots.get(b.plot) ,'commute')}
+    if(c.activity==='work'&&t>=16&&t<34)c.worked++;
+    if(t===34){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
+    if(t===40&&!c.ateToday&&c.activity!=='shop')this.shop(c,'food');
+    if(t===46&&c.activity!=='home')this.travel(c,this.home(c),'return');
+    for(let j=0,limit=transportSpeed(w,c.position);j<limit&&c.path.length;j++)c.position=c.path.shift() ;
+    if(!c.path.length&&['commute','shop','return'].includes(c.activity))this.arrive(c);
+   }
+   if(t===28)for(const b of w.businesses)manufacture(b,b.staff.filter(id=>this.citizens.get(id) .worked>=6).length,productRule(w,b).yield,productRule(w,b).rate,firmPlan(w,b).warehouse);
+   if(t===29)runTradeOrders(w,'export');
+   if(t===47){this.closeDay();civicDaily(w);governanceDaily(w);corporateDaily(w);regionalDaily(w);const report=w.reports.at(-1) ;report.householdCash=w.households.reduce((n,h)=>n+w.ledger.balances[h.account] ,0);report.businessCash=w.businesses.reduce((n,b)=>n+w.ledger.balances[b.account] ,0);report.externalNet=w.openingExternal-w.ledger.balances.external ;report.transactions=w.ledger.entries.length;report.metrics=dailyPortfolioMetrics(w);updateCampaign(w);this.reindex()}w.tick++;developmentTick(w);
+  }
+ }
+ audit(){return auditWorld(this.world)}
+}
+export function auditWorld(w      )         {
+ const errors=auditLedger(w.ledger);try{validateWorld(w)}catch(e){errors.push((e         ).message);return errors}const ids=(xs              )=>new Set(xs.map(x=>x.id));const p=ids(w.plots),h=ids(w.households),c=ids(w.citizens),b=ids(w.businesses),roads=new Set(w.roads);
+ if(p.size!==w.plots.length||h.size!==w.households.length||c.size!==w.citizens.length||b.size!==w.businesses.length)errors.push('Duplicate entity ID');
+ const assigned=new Set        (),members=new Set        ();
+ for(const x of w.households){if(!p.has(x.home)||w.plots.find(p=>p.id===x.home)?.kind!=='housing'||!Object.hasOwn(w.ledger.balances,x.account))errors.push('Invalid household '+x.id);for(const id of x.members){if(members.has(id)||!c.has(id)||w.citizens.find(c=>c.id===id)?.household!==x.id)errors.push('Invalid household member '+id);members.add(id)}}
+ for(const x of w.businesses){if(!p.has(x.plot)||(!x.retired&&w.plots.find(p=>p.id===x.plot)?.kind!==x.sector)||!Object.hasOwn(w.ledger.balances,x.account)||!Number.isSafeInteger(x.stock)||x.stock<0||x.staff.length>x.capacity)errors.push('Invalid business '+x.id);for(const id of x.staff){if(assigned.has(id)||!c.has(id)||w.citizens.find(c=>c.id===id)?.employer!==x.id)errors.push('Invalid employment '+id);assigned.add(id)}}
+ for(const x of w.citizens){if(!h.has(x.household)||!members.has(x.id)||(x.employer!==null&&(!b.has(x.employer)||!assigned.has(x.id)))||!roads.has(key(x.position))||x.path.some(v=>!roads.has(key(v)))||x.satisfaction<0||x.satisfaction>100)errors.push('Invalid citizen '+x.id)}
+ for(const x of w.plots){if(!roads.has(key(x.door)))errors.push('Unreachable plot '+x.id);if((x.owner==='player')!==Object.hasOwn(w.landBasis,x.id))errors.push('Ownership basis mismatch '+x.id);if(x.owner==='player'&&x.kind!=='vacant'&&x.kind!=='housing'&&!w.businesses.some(b=>b.plot===x.id&&!b.retired))errors.push('Owned business missing '+x.id)}
+ for(const b of w.businesses){const f=b.finance;if(!f||!Number.isSafeInteger(f.inventoryValue)||f.inventoryValue<0||(b.stock===0&&f.inventoryValue!==0)||b.staffTarget>b.capacity||Object.keys(f.wageDue).some(id=>!h.has(id)))errors.push('Firm finance mismatch '+b.id)}
+ // Loan balances reconcile against cash draws and principal repayments, not just schema.
+ const loanFlows=new Map                                           ();
+ for(const entry of w.ledger.entries){
+  if(!entry.reason.startsWith('loan '))continue;
+  const draw=entry.reason.startsWith('loan draw '),principal=entry.reason.startsWith('loan principal payment '),interest=entry.reason.startsWith('loan interest payment ');
+  if(!draw&&!principal&&!interest)continue;
+  const account=draw?entry.to:entry.from,flow=loanFlows.get(account)??{principal:0,interest:0};
+  if(draw)flow.principal+=entry.amount;if(principal)flow.principal-=entry.amount;if(interest)flow.interest+=entry.amount;loanFlows.set(account,flow)
+ }
+ for(const b of w.businesses){
+  const flow=loanFlows.get(b.account)??{principal:0,interest:0};const accrued=b.finance.interestExpense-flow.interest;
+  if(flow.principal<0||accrued<0||(b.retired?flow.principal+accrued>b.finance.writeoffs:flow.principal!==(b.loan?.principal??0)||accrued!==(b.loan?.interestDue??0)))errors.push('Loan subledger mismatch '+b.id)
+ }
+ const accounts=['external','player','city','landlord',...w.households.map(h=>h.account),...w.businesses.map(b=>b.account),...w.advanced.regional.ready?w.advanced.regional.cities.map(c=>c.id):[]];if(new Set(accounts).size!==accounts.length||accounts.length!==Object.keys(w.ledger.balances).length||accounts.some(a=>!Object.hasOwn(w.ledger.balances,a)))errors.push('Account ownership mismatch');
+ return errors;
+}
