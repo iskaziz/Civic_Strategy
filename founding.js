@@ -15,7 +15,7 @@ export function foundingPermit(w      ,kind       ,sector        )        {
  return true;
 }
 export function foundingRequirements(w      ){
- const s=foundingStage(w),p=playerPortfolio(w),f=p.firms,open=f.filter(b=>b.open).length,sales=f.reduce((a,b)=>a+b.sales,0),jobs=p.employees,homes=p.plots.filter(x=>x.kind==='housing').length;
+ const s=foundingStage(w),p=playerPortfolio(w),f=p.firms,open=f.filter(b=>b.open).length,sales=f.reduce((a,b)=>a+b.sales,0),jobs=p.employees,homes=p.plots.filter(x=>x.kind==='housing'&&!w.advanced.district?.projects[x.id]).length;
  const req=(label       ,current       ,target       )=>({label,current,target,done:current>=target});
  if(s===0)return [req('Open a shop',open,1),req('Serve customers',sales,8)];
  if(s===1)return [req('Operating businesses',open,2),req('Employ workers',jobs,6),req('Serve customers',sales,35)];

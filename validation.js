@@ -1,6 +1,7 @@
                                       
 import {PRODUCTS} from './civic.js';
 import {COMMODITIES} from './regions.js';
+import {districtValidate} from './district.js';
 import {SIZE,key} from './navigation.js';
 // Validate all dynamic values before constructing engine indexes or rendering imported text.
 const isObj=(v        )                            =>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -39,7 +40,7 @@ export function validateWorld(v        )                   {
  const transport=(v.advanced                          ).transport;required(transport===undefined||fields(transport,t=>arr(t.levels,x=>int(x,0,2),4)&&(t.levels             ).length===4&&money(t.spending)&&t.spending===(t.levels            ).reduce((n,l)=>n+(l===1?90000:l===2?230000:0),0)),'transport network');
  required(fields((v.advanced                          ).regional,r=>bool(r.active)&&bool(r.ready)&&(!r.active||r.ready)&&int(r.tariff,0,2000)&&int(r.capacity,60,180)&&int(r.used,0,Number(r.capacity))&&int(r.imports)&&int(r.exports)&&money(r.tariffs)&&int(r.regionalTransfers)&&int(r.shockEvents)&&arr(r.cities,x=>fields(x,c=>id(c.id)&&str(c.name)&&int(c.distance,1,20)&&int(c.population,1)&&commodityMap(c.stock)&&commodityMap(c.production)&&commodityMap(c.demand)&&int(c.shock,0,5)),3)&&(r.cities             ).length===3&&arr(r.transit,x=>fields(x,c=>id(c.from)&&id(c.to)&&one(c.commodity,COMMODITIES)&&int(c.quantity,1)&&money(c.value)&&int(c.arriveTick,Number(v.tick),Number(v.tick)+96)&&(c.departTick===undefined||int(c.departTick,0,Math.min(Number(v.tick),Number(c.arriveTick)-1)))),500)),'regional state');
  required(fields((v.advanced                          ).scenario,s=>one(s.mode,['sandbox','founder','industrial','renewal','resilience'])&&one(s.difficulty,['easy','normal','hard'])&&one(s.status,['free','active','won','lost'])&&int(s.capital,1800000,3500000)&&int(s.deadline,0,200)&&arr(s.completed,id,10)&&(s.finishedDay===null||int(s.finishedDay,0))),'scenario state');
- const w=v                    ;
+ const w=v                    ;required(districtValidate(w),'district state');
  required(w.advanced.developments===undefined||isObj(w.advanced.developments)&&Object.entries(w.advanced.developments).every(([k,d])=>{const p=w.plots.find(p=>p.id===k);return !!p&&p.kind!=='vacant'&&p.kind!=='civic'&&fields(d,x=>int(x.level,1,3)&&(x.project===undefined||p.owner==='player'&&Number(x.level)<3&&fields(x.project,j=>int(j.cost,90000,185000)&&int(j.completeTick,w.tick+1,w.tick+192))))}),'developments');
  const regionIds=w.advanced.regional.cities.map(c=>c.id);
  const ownedLive=(id       )=>w.businesses.some(b=>b.id===id&&!b.retired&&w.plots.find(p=>p.id===b.plot)?.owner==='player');

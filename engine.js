@@ -23,6 +23,8 @@ import {executeTransport,transportSpeed,freightLevel} from './transport.js';
                                                      
 import {foundingPermit,executeFounding} from './founding.js';
                                                    
+import {executeDistrict,districtTick,districtCrew,districtReady,districtService} from './district.js';
+                                                   
 import {marketProfile,dailyPortfolioMetrics} from './balance.js';
 export class Engine {
           world      ;
@@ -38,7 +40,7 @@ export class Engine {
   const w=this.world;this.roads=new Set(w.roads);this.plots=new Map(w.plots.map(p=>[p.id,p]));this.citizens=new Map(w.citizens.map(c=>[c.id,c]));this.businesses=new Map(w.businesses.map(b=>[b.id,b]));this.households=new Map(w.households.map(h=>[h.id,h]));
  }
          reindex(){const w=this.world;this.plots=new Map(w.plots.map(p=>[p.id,p]));this.businesses=new Map(w.businesses.map(b=>[b.id,b]));this.citizens=new Map(w.citizens.map(c=>[c.id,c]));this.households=new Map(w.households.map(h=>[h.id,h]));this.roads=new Set(w.roads)}
- command(c                                                                                                                                                  ){if(!foundingPermit(this.world,c.kind,'sector' in c?c.sector:undefined))throw Error('Unlock the next stage first');const snapshot=JSON.parse(JSON.stringify(this.world))         ;const next=JSON.parse(JSON.stringify(this.world))         ;const message=['advance-stage','place-business','place-housing'].includes(c.kind)?executeFounding(next,c                   ):c.kind==='road-upgrade'?executeTransport(next,c):c.kind==='renovate'?executeDevelopment(next,c):c.kind==='scenario'?executeCampaign(next,c):['regional-policy','gateway','regional-trade','trade-order','cancel-order'].includes(c.kind)?executeRegional(next,c                   ):['regulation','civic-fund'].includes(c.kind)?executeGovernance(next,c                     ):['shares','group','treasury','competition','takeover','promotion'].includes(c.kind)?executeCorporate(next,c                    ):['specialise','warehouse','fleet','build-housing','growth','municipal'].includes(c.kind)?executeCivic(next,c                ):executePlayer(next,c                 );updateCampaign(next);const errors=auditWorld(next);if(errors.length)throw Error(errors[0]);this.previous=snapshot;Object.assign(this.world,next);this.reindex();return message}
+ command(c                                                                                                                                                                  ){if(this.world.advanced.district&&['build','place-business','place-housing','build-housing','buy','sell','dispose','liquidate'].includes(c.kind))throw Error('Use district construction tools');if(!foundingPermit(this.world,c.kind,'sector' in c&&c.sector!=='housing'?c.sector:undefined))throw Error('Unlock the next stage first');const snapshot=JSON.parse(JSON.stringify(this.world))         ;const next=JSON.parse(JSON.stringify(this.world))         ;const message=c.kind.startsWith('district-')?executeDistrict(next,c                   ):['advance-stage','place-business','place-housing'].includes(c.kind)?executeFounding(next,c                   ):c.kind==='road-upgrade'?executeTransport(next,c):c.kind==='renovate'?executeDevelopment(next,c):c.kind==='scenario'?executeCampaign(next,c):['regional-policy','gateway','regional-trade','trade-order','cancel-order'].includes(c.kind)?executeRegional(next,c                   ):['regulation','civic-fund'].includes(c.kind)?executeGovernance(next,c                     ):['shares','group','treasury','competition','takeover','promotion'].includes(c.kind)?executeCorporate(next,c                    ):['specialise','warehouse','fleet','build-housing','growth','municipal'].includes(c.kind)?executeCivic(next,c                ):executePlayer(next,c                 );updateCampaign(next);const errors=auditWorld(next);if(errors.length)throw Error(errors[0]);this.previous=snapshot;Object.assign(this.world,next);this.reindex();return message}
  get canUndo(){return this.previous!==null}
  undo(){if(!this.previous)throw Error('No command to undo; time advancement clears undo');Object.assign(this.world,this.previous);this.previous=null;this.reindex()}
          consume(b         ,quantity       ){finishedCost(b,quantity)}
@@ -56,10 +58,10 @@ export class Engine {
  }
          hire(){
   const w=this.world;const g=w.advanced.governance;if(g.active)for(const b of w.businesses.filter(b=>!b.retired)){if(b.wage<g.minimumWage){b.wage=g.minimumWage;g.violations++}}
-  const active=w.businesses.filter(b=>!b.retired).sort((a,b)=>b.wage-a.wage||a.id.localeCompare(b.id)),limits=new Map               ();
+  const crew=districtCrew(w);const active=w.businesses.filter(b=>!b.retired).sort((a,b)=>b.wage-a.wage||a.id.localeCompare(b.id)),limits=new Map               ();
   for(const b of active){
    this.settleDebt(b);
-   const affordable=b.enabled&&!b.loan?.defaulted&&b.readyTick<=w.tick?Math.min(b.staffTarget,Math.floor(Math.max(0,this.cash(b.account)-tradeDebt(b)-loanDue(b))/(b.wage*3))):0;
+   const affordable=(b.enabled||w.advanced.district?.manual.includes(b.id))&&!b.loan?.defaulted&&b.readyTick<=w.tick?Math.min(b.staffTarget,Math.floor(Math.max(0,this.cash(b.account)-tradeDebt(b)-loanDue(b))/(b.wage*3))):0;
    limits.set(b.id,affordable);
    while(b.staff.length>affordable){const id=b.staff.pop() ;const c=this.citizens.get(id) ;c.employer=null;this.event('employment',c.name+' left '+b.name)}
   }
@@ -67,9 +69,10 @@ export class Engine {
   const commute=(c        ,b         )=>{const p=this.plots.get(b.plot) ;return Math.abs(this.home(c).x-p.x)+Math.abs(this.home(c).y-p.y)};
   for(const b of active){
    const affordable=limits.get(b.id) ;
+   if(w.advanced.district?.manual.includes(b.id)){b.staffTarget=b.staff.length;continue}
    if(b.staff.length<affordable){
     const applicants=w.citizens.filter(c=>{
-     if(changed.has(c.id)||c.employer===b.id)return false;if(!c.employer)return true;
+     if(crew.has(c.id)||changed.has(c.id)||c.employer===b.id)return false;if(!c.employer)return true;
      const old=this.businesses.get(c.employer) ;return mobility&&b.wage-old.wage-20*(commute(c,b)-commute(c,old))>=500;
     }).map(c=>({c,score:c.skill*.2-commute(c,b)+(c.employer?Math.min(25,(b.wage-this.businesses.get(c.employer) .wage)/200):2)})).sort((a,b)=>b.score-a.score||a.c.id.localeCompare(b.c.id));
     while(b.staff.length<affordable&&applicants.length){
@@ -78,7 +81,7 @@ export class Engine {
     }
    }
   }
-  for(const b of active)b.open=b.staff.length>0&&b.enabled&&!b.loan?.defaulted;
+  for(const b of active)b.open=b.staff.length>0&&b.enabled&&!b.loan?.defaulted&&districtReady(w,b);
  }
          procure(){
   const w=this.world;
@@ -117,6 +120,7 @@ export class Engine {
   if(c.activity==='return'){c.activity='home';return}
   if(c.activity!=='shop')return;
   const w=this.world;const b=w.businesses.find(b=>b.plot===c.target&&!b.retired);const h=this.households.get(c.household) ;
+  if(b&&b.open&&b.stock>0&&!districtService(w,b,c.id))return;
   if(b&&!b.retired&&b.open&&b.stock>0&&b.staff.length>0&&b.dailySales<b.staff.length*(b.sector==='food'?12:9)&&this.pay(h.account,b.account,b.price,'consumer '+b.sector)){
    this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;c.satisfaction=Math.min(100,c.satisfaction+1);
    if(b.sector==='food'){c.meals++;c.ateToday=true;w.daily.foodSales++}else{c.retailToday=true;w.daily.retailSales++}
@@ -155,7 +159,8 @@ export class Engine {
    const w=this.world,t=w.tick%48;
    developmentTick(w);regionalTick(w);if(t===0){this.hire();for(const b of w.businesses)b.dailySales=0;runTradeOrders(w,'import');this.procure()}
    for(const b of w.businesses)receiveMaterials(b,w.tick)
-   for(const c of w.citizens){
+   const constructionCrew=districtCrew(w);for(const c of w.citizens){
+    if(constructionCrew.has(c.id)){for(let j=0,limit=transportSpeed(w,c.position);j<limit&&c.path.length;j++)c.position=c.path.shift() ;continue}
     if(t===14&&c.employer){const b=this.businesses.get(c.employer) ;this.travel(c,this.plots.get(b.plot) ,'commute')}
     if(c.activity==='work'&&t>=16&&t<34)c.worked++;
     if(t===34){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
@@ -166,7 +171,7 @@ export class Engine {
    }
    if(t===28)for(const b of w.businesses)manufacture(b,b.staff.filter(id=>this.citizens.get(id) .worked>=6).length,productRule(w,b).yield,productRule(w,b).rate,firmPlan(w,b).warehouse);
    if(t===29)runTradeOrders(w,'export');
-   if(t===47){this.closeDay();civicDaily(w);governanceDaily(w);corporateDaily(w);regionalDaily(w);const report=w.reports.at(-1) ;report.householdCash=w.households.reduce((n,h)=>n+w.ledger.balances[h.account] ,0);report.businessCash=w.businesses.reduce((n,b)=>n+w.ledger.balances[b.account] ,0);report.externalNet=w.openingExternal-w.ledger.balances.external ;report.transactions=w.ledger.entries.length;report.metrics=dailyPortfolioMetrics(w);updateCampaign(w);this.reindex()}w.tick++;developmentTick(w);
+   if(t===47){this.closeDay();civicDaily(w);governanceDaily(w);corporateDaily(w);regionalDaily(w);const report=w.reports.at(-1) ;report.householdCash=w.households.reduce((n,h)=>n+w.ledger.balances[h.account] ,0);report.businessCash=w.businesses.reduce((n,b)=>n+w.ledger.balances[b.account] ,0);report.externalNet=w.openingExternal-w.ledger.balances.external ;report.transactions=w.ledger.entries.length;report.metrics=dailyPortfolioMetrics(w);updateCampaign(w);this.reindex()}w.tick++;developmentTick(w);if(districtTick(w))this.reindex();
   }
  }
  audit(){return auditWorld(this.world)}

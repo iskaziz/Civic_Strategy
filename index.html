@@ -1,27 +1,9 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Civic Ledger — Cycle XX</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header class="command-bar"><div class="brand"><span class="crest">CL</span><div><h1>CIVIC LEDGER</h1><span>URBAN ENTERPRISE</span></div></div>
-<section class="kpis" id="kpis" aria-label="City status"></section>
-<div class="time-box"><div id="clock" aria-live="polite">Day 1 · 00:00</div><div class="controls"><button id="pause" title="Run or pause simulation">Run</button><button data-speed="1" class="active">1×</button><button data-speed="5">5×</button><button data-speed="20">20×</button><button id="step" title="Advance half an hour">+30m</button><button id="day" title="Advance one day">+1d</button><button id="midnight" title="Advance to next midnight">Midnight</button></div></div></header>
-<main>
-<section class="map-panel" aria-label="Interactive city"><div class="toolbar"><strong><span class="live-marker"></span> Northbank City</strong><label>View <select id="map-view"><option value="iso">City</option><option value="grid">Planning grid</option></select></label><label>Overlay <select id="overlay"><option value="land">Natural</option><option value="district">District</option><option value="employment">Employment</option><option value="cash">Business cash</option><option value="stock">Stock</option><option value="ownership">Ownership</option></select></label><label><input id="agents" type="checkbox" checked> People</label><label><input id="freight" type="checkbox" checked> Freight</label><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="fit">Fit city</button></div>
-<div id="map-wrap"><section id="stage-card" hidden aria-label="Current objectives"></section><canvas id="map" width="1440" height="960" tabindex="0" aria-label="Isometric city view. Select plots or citizens; use arrow keys to pan."></canvas><div id="map-tooltip" class="map-tooltip" hidden></div>
-<div class="minimap-wrap"><div class="mini-head">CITY MAP <button id="focus-city" title="Return to city overview">⌖</button></div><canvas id="minimap" width="150" height="150" aria-label="City minimap. Click to centre camera."></canvas><div class="mini-caption"><span>Northbank</span><span>Market Quarter</span></div></div>
-<div id="quick-action" class="quick-action" hidden></div><div class="view-hint"><span id="art-status">Loading city assets…</span> · Drag to pan · Scroll to zoom</div>
-</div><div class="legend" id="legend"></div></section>
-<nav id="tabs" aria-label="Game commands"><button id="build-mode" hidden><span class="tool-icon">＋</span><span>Build</span></button>
-<button data-panel="dashboard" class="active"><span class="tool-icon">◈</span><span>Overview</span></button>
-<button data-panel="inspect"><span class="tool-icon">⌖</span><span>Inspect</span></button>
-<button data-panel="portfolio"><span class="tool-icon">▥</span><span>Property</span></button>
-<button data-panel="industry"><span class="tool-icon">⚙</span><span>Industry</span></button>
-<button data-panel="corporate"><span class="tool-icon">▤</span><span>Companies</span></button>
-<button data-panel="city"><span class="tool-icon">▰</span><span>City hall</span></button>
-<button data-panel="transport"><span class="tool-icon">⇄</span><span>Transport</span></button>
-<button data-panel="regions"><span class="tool-icon">◎</span><span>Trade</span></button>
-<button data-panel="scenario"><span class="tool-icon">⚑</span><span>Campaign</span></button>
-<button data-panel="economy"><span class="tool-icon">▧</span><span>Economy</span></button>
-<button data-panel="journal"><span class="tool-icon">≡</span><span>Ledger</span></button>
-<button data-panel="debug"><span class="tool-icon">✓</span><span>Audit</span></button></nav>
-<aside id="management-drawer" class="closed" aria-label="Management"><div class="drawer-heading"><span>MANAGEMENT</span><button id="close-panel" aria-label="Close management">×</button></div><section id="panel" aria-live="off"></section><div class="save"><div class="save-controls"><button id="save">Save local</button><button id="load">Load local</button><button id="export">Export JSON</button><button id="import">Import JSON</button><input type="file" id="file" accept=".json" hidden></div><div><label>Seed <input type="number" id="seed" value="2027" min="1" max="4294967295"></label><button id="new">New world</button></div><p id="status" role="status">Simulation paused. All starting capital is recorded.</p></div></aside>
-</main><footer>Civic Ledger · Original city art · Kenney CC0 asset library retained · Currency $</footer><script type="module" src="ui.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Civic Ledger — Neighbourhood</title><link rel="stylesheet" href="style.css"></head>
+<body><main id="district-app" aria-label="Civic Ledger neighbourhood game">
+<header class="district-top"><div class="district-brand"><span class="district-mark">CL</span><div><strong>CIVIC LEDGER</strong><small>NEIGHBOURHOOD</small></div></div><div id="resourcebar"></div><div class="time-controls"><span id="district-clock"></span><button id="play-time" title="Run or pause" aria-label="Run or pause">▶</button><button id="speed-time" title="Change time speed">1×</button><button id="day-time" title="Advance to next morning">Next day</button></div></header>
+<section id="district-world"><canvas id="district-map" tabindex="0" aria-label="Interactive neighbourhood. Drag to pan, pinch or scroll to zoom."></canvas><div id="map-caption"><span class="live-dot"></span> NORTHBANK <b id="plot-count"></b></div><div id="camera-tools"><button data-camera="in" title="Zoom in" aria-label="Zoom in">＋</button><button data-camera="out" title="Zoom out" aria-label="Zoom out">−</button><button data-camera="rotate" title="Rotate camera" aria-label="Rotate camera">↻</button><button id="sound-toggle" aria-label="Toggle sound" aria-pressed="false" title="Enable audio">♪</button><button data-camera="fit" title="Fit neighbourhood" aria-label="Fit neighbourhood">⌖</button></div>
+<section id="district-palette" aria-label="Command catalogue"></section><section id="district-goal" aria-label="Chapter objectives"></section><section id="district-context" aria-label="Selection actions"></section><div id="placement-bar" hidden></div><div id="district-toast" role="status" aria-live="polite"></div>
+<div class="map-help">Drag to pan · Pinch / scroll to zoom · R to rotate</div></section>
+<nav id="district-dock" aria-label="Game commands"></nav>
+<audio id="district-music" src="audio/northbank.mp3" loop preload="none"></audio><input id="district-file" type="file" accept=".json" hidden>
+</main><script type="module" src="district-ui.js"></script></body></html>

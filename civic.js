@@ -63,11 +63,11 @@ export function civicDaily(w      ){
    a.landIndex[d]=Math.max(75,Math.min(180,Math.round(90+occupancy*35+(m.services[3] -50)*.2)));
   }
   // One voluntary move per review: cheaper lease or shorter commute to the primary employer.
-  const candidates=w.plots.filter(p=>p.kind==='housing'&&w.households.filter(h=>h.home===p.id).length<housingCapacity(w,p));
+  const candidates=w.plots.filter(p=>p.kind==='housing'&&!a.district?.projects[p.id]&&w.households.filter(h=>h.home===p.id).length<housingCapacity(w,p));
   for(const h of w.households){const old=w.plots.find(p=>p.id===h.home) ;const employee=w.citizens.find(c=>c.household===h.id&&c.employer);if(!employee)continue;const job=w.businesses.find(b=>b.id===employee.employer);const work=w.plots.find(p=>p.id===job?.plot);if(!work)continue;
    const distance=(p           )=>Math.abs(p.x-work.x)+Math.abs(p.y-work.y),next=candidates.filter(p=>p.id!==old.id&&distance(old)-distance(p)>=12).sort((p,q)=>distance(p)-distance(q)||p.id.localeCompare(q.id))[0];if(next){h.home=next.id;h.rent=800+Math.floor(a.landIndex[next.district] *2)+100*(developmentLevel(w,next)-1);a.relocations++;cityEvent(w,'housing',h.id+' moved nearer work');break}
   }
-  const free=w.plots.filter(p=>p.kind==='housing'&&w.households.filter(h=>h.home===p.id).length<housingCapacity(w,p));
+  const free=w.plots.filter(p=>p.kind==='housing'&&!a.district?.projects[p.id]&&w.households.filter(h=>h.home===p.id).length<housingCapacity(w,p));
   if(free.length&&w.citizens.length<600&&w.citizens.reduce((n,c)=>n+c.satisfaction,0)/w.citizens.length>=45&&w.citizens.filter(c=>c.employer).length/w.citizens.length>=.25){
    const hId='H'+(w.households.length+1),home=free[(w.seed+day)%free.length] ,acct='wallet:'+hId;account(w.ledger,acct);cityPay(w,'external',acct,55000,'migrant opening savings');const members         =[];
    for(let n=0;n<2;n++){const id='C'+(w.citizens.length+1);members.push(id);w.citizens.push({id,name:'New resident '+id,household:hId,age:25+n*6,skill:45+n*15,priceSensitivity:1,employer:null,position:{...home.door},path:[],target:home.id,activity:'home',worked:0,satisfaction:70,meals:0,missed:0,ateToday:false,retailToday:false})}
