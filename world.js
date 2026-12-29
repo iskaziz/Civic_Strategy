@@ -5,7 +5,7 @@ import {nextRandom,pick} from './random.js';
 import {SIZE,key} from './navigation.js';
 export const CONFIG={population:250,households:100,ticksPerDay:48,movePerTick:12,openingHousehold:90000,openingBusiness:250000,openingPlayer:2500000}         ;
 export function newFinance(inventoryValue=0,assetCost=0,baselineRevenue=0)            {return {inventoryValue,costOfSales:0,wageExpense:0,feeExpense:0,advertisingExpense:0,wageDue:{},feeDue:0,assetCost,baselineRevenue,localPurchases:0,localSales:0,interestExpense:0,writeoffs:0}}
-export function createWorld(seed=2027,founding=false)      {
+export function createWorld(seed=2027,founding=false,offset                         =[0,0])      {
  if(!Number.isSafeInteger(seed))throw Error('Seed must be an integer');
  seed=seed>>>0||1;
  const w      ={version:4,seed,rng:seed,tick:0,plots:[],roads:[],districts:['Northbank','Market Quarter','Works District','Civic Gardens'],households:[],citizens:[],businesses:[],ledger:createLedger(),events:[],reports:[],daily:{foodSales:0,retailSales:0,unmet:0},openingExternal:0,landBasis:{},rentIncome:0,propertyMaintenance:0,liquidations:0,jobSwitches:0,advanced:advancedState()};
@@ -22,12 +22,17 @@ export function createWorld(seed=2027,founding=false)      {
  function allocate(kind         ,count       ,preferred         ){const pool=shuffled.filter(p=>p.kind==='vacant').sort((a,b)=>Number(preferred.includes(b.district))-Number(preferred.includes(a.district)));for(const p of pool.slice(0,count)){p.kind=kind;p.owner=kind==='civic'?'city':'independent'}}
  if(founding){
  // Small neighbouring settlement, not a pre-built metropolis. Every other plot is vacant.
- const candidates=plots.filter(p=>p.x>=6&&p.x<=21&&p.y>=6&&p.y<=26);
- const starter=plots.find(p=>p.x===26&&p.y===21) ;const shop=plots.find(p=>p.x===21&&p.y===21) ;
- const supply=plots.find(p=>p.x===6&&p.y===21) ;const retail=plots.find(p=>p.x===11&&p.y===21) ;
+ const [ox,oy]=offset;const at=(x       ,y       )=>plots.find(p=>p.x===x+ox&&p.y===y+oy) ;
+ const candidates=plots.filter(p=>p.x>=6+ox&&p.x<=21+ox&&p.y>=6+oy&&p.y<=26+oy);
+ const starter=at(26,21),market=ox===20&&oy===0,gardens=ox===20&&oy===20,harbour=ox===0&&oy===20,oldtown=ox===10&&oy===10;
+ // Authored relative locations: a commercial street, or a residential garden edge.
+ const shop=market?at(21,21):gardens?at(21,16):harbour?at(26,16):oldtown?at(21,26):at(21,21);
+ const supply=market?at(16,21):harbour?at(21,26):oldtown?at(16,21):at(6,21),retail=market?at(26,16):harbour?at(21,21):oldtown?at(26,16):at(11,21);
  for(const [p,k] of [[shop,'food'],[supply,'supply'],[retail,'retail']]         ){p.kind=k;p.owner='independent'}
- for(const p of candidates.filter(p=>p.kind==='vacant').slice(0,12)){p.kind='housing';p.owner='independent'}
- w.advanced.founding={stage:0,starter:starter.id};
+ const houses=market?[[21,26],[16,16],[16,11],[11,11],[6,11],[6,16],[11,16],[11,21],[6,21],[6,26],[11,26],[16,26]]:gardens?[[21,21],[21,26],[16,26],[16,21],[16,16],[11,26],[11,16],[11,11],[6,26],[6,16],[6,11],[16,11]]:harbour?[[21,16],[16,16],[16,21],[16,26],[11,26],[11,21],[11,16],[6,26],[6,21],[6,16],[11,11],[6,11]]:oldtown?[[21,21],[21,16],[16,16],[16,26],[11,26],[11,21],[11,16],[6,26],[6,21],[6,16],[16,11],[11,11]]:null;
+ const vacant=houses?houses.map(([x,y])=>at(x ,y )).filter(p=>p.kind==='vacant'):candidates.filter(p=>p.kind==='vacant').slice(0,12);
+ for(const p of vacant){p.kind='housing';p.owner='independent'}
+  w.advanced.founding={stage:0,starter:starter.id};
  }else{allocate('housing',48,[0,3]);allocate('food',12,[1,0,3]);allocate('retail',8,[1,3]);allocate('supply',8,[2]);allocate('civic',4,[3])}
  for(const id of ['player','city','landlord']){account(w.ledger,id)}
  transfer(w.ledger,0,'external','player',CONFIG.openingPlayer,'opening capital');
@@ -42,4 +47,4 @@ export function createWorld(seed=2027,founding=false)      {
  w.openingExternal=w.ledger.balances.external ;return w;
 }
 
-export function createFoundingWorld(seed=2027){return createWorld(seed,true)}
+export function createFoundingWorld(seed=2027,offset                         =[0,0]){return createWorld(seed,true,offset)}

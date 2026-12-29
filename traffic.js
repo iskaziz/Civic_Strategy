@@ -1,0 +1,30 @@
+                                                         
+// Private cars reserve both road cells and undirected edges in eight sub-tick slots.
+export const CAR_SPEED=8;
+                                                                                                                                                  
+                                                                                                     
+const trafficPoint=(p      )=>p.x+','+p.y;
+const trafficSame=(a      ,b      )=>!!a&&!!b&&a.x===b.x&&a.y===b.y;
+export function reservationKeys(t        )         {if(t.state!=='moving')return [];return t.path.flatMap((p,i)=>{const time=t.start*CAR_SPEED+i;const a=i?trafficPoint(t.path[i-1] ):'';const b=trafficPoint(p);return ['cell:'+time+':'+b,...(i?['edge:'+time+':'+[a,b].sort().join('|')]:[])]})}
+export function parkingCapacity(w      ,p     ){return w.advanced.district?.frontage?.[p.id]==='parking'?2:p.kind==='housing'?1:0}
+function trafficSlots(w      ,c        ){const slots=[{plot:c.plot,slot:c.slot}];if(c.state==='moving'&&c.start>w.tick&&c.origin&&c.origin!==c.plot&&c.originSlot!==undefined)slots.push({plot:c.origin,slot:c.originSlot});return slots}
+export function parkingOccupancy(w      ,id       ){return Object.values(w.advanced.district?.traffic?.cars??{}).flatMap(c=>trafficSlots(w,c)).filter(c=>c.plot===id).length}
+export function trafficCancel(w      ,c        ){const s=w.advanced.district?.traffic;if(s?.cars[c.id]?.state==='moving'){const t=s.cars[c.id] ;if(t.start>w.tick&&t.origin&&t.originSlot!==undefined)s.cars[c.id]={plot:t.origin,slot:t.originSlot,start:w.tick,path:[],state:'parked'};else delete s.cars[c.id];s.interrupted++}}
+const trafficHistory=new WeakMap                                      ();
+function trafficUsed(w      ){let h=trafficHistory.get(w);if(!h||h.tick!==w.tick){h={tick:w.tick,keys:new Set()};trafficHistory.set(w,h)}return h.keys}
+export function trafficPlan(w      ,c        ,p     ){
+ const d=w.advanced.district;if(!d)return;trafficCancel(w,c);
+ if((w.advanced.founding?.stage??0)<1||c.path.length<3||d.rides?.[c.id]?.arrive===undefined&&!!d.rides?.[c.id]||c.age<18)return;
+ const home=w.plots.find(q=>q.id===w.households.find(h=>h.id===c.household)?.home);if(!home)return;
+ const previous=d.traffic?.cars[c.id];const origin=previous?w.plots.find(q=>q.id===previous.plot):home;
+ if(!origin||!trafficSame(c.position,origin.door)||(!previous&&Number(c.id.slice(1))%4!==0))return;
+ if(p.id!==home.id&&d.frontage?.[p.id]!=='parking')return;
+ const capacity=parkingCapacity(w,p),cars=d.traffic?.cars??{},occupied=new Set(Object.entries(cars).filter(([id])=>id!==c.id).flatMap(([,t])=>trafficSlots(w,t)).filter(t=>t.plot===p.id).map(t=>t.slot));let slot=0;while(occupied.has(slot))slot++;if(slot>=capacity)return;const originSlot=previous?.slot??0;if(!previous&&Object.values(cars).flatMap(t=>trafficSlots(w,t)).some(t=>t.plot===origin.id&&t.slot===originSlot))return;
+ const used=new Set([...trafficUsed(w),...Object.entries(cars).filter(([id])=>id!==c.id).flatMap(([,t])=>reservationKeys(t))]);
+ for(let delay=previous?.arrived===w.tick?1:0;delay<=4;delay++){const trip        ={plot:p.id,slot,start:w.tick+delay,path:[{...c.position},...c.path.map(q=>({...q}))],state:'moving',origin:origin.id,originSlot};if(reservationKeys(trip).some(k=>used.has(k)))continue;
+ const s=d.traffic??={cars:{},trips:0,waited:0,interrupted:0};s.cars[c.id]=trip;s.waited+=delay;return;}
+}
+export function trafficAdvance(w      ,c        )                 {const s=w.advanced.district?.traffic,t=s?.cars[c.id];if(!t||t.state!=='moving')return undefined;if(w.tick<t.start)return 0;for(const k of reservationKeys(t))trafficUsed(w).add(k);let count=0;while(count<CAR_SPEED&&c.path.length){c.position=c.path.shift() ;count++}if(!c.path.length){t.state='parked';t.arrived=w.tick;t.path=[];delete t.origin;delete t.originSlot;s .trips++}return count}
+export function passengerStage(ride                                                                 ,tick       ){if(!ride.scheduled)return 'walking';if(tick<ride.depart+.35)return 'board';if(ride.arrive!==undefined)return tick<ride.arrive+.7?'exit':'walking';return 'riding'}
+export function trafficValid(w      ){const s=w.advanced.district?.traffic;if(s===undefined)return true;if(!s||!s.cars||typeof s.cars!=='object'||Array.isArray(s.cars)||![s.trips,s.waited,s.interrupted].every(n=>Number.isSafeInteger(n)&&n>=0))return false;
+ const slots=new Set        (),keys=new Set        (),roads=new Set(w.roads);for(const [id,t] of Object.entries(s.cars)){const c=w.citizens.find(q=>q.id===id),p=w.plots.find(q=>q.id===t?.plot);if(!c||!p||!t||!['moving','parked'].includes(t.state)||!Number.isInteger(t.slot)||t.slot<0||t.slot>=parkingCapacity(w,p)||!Number.isInteger(t.start)||t.start<0||t.start>w.tick+4||!Array.isArray(t.path)||t.arrived!==undefined&&(!Number.isInteger(t.arrived)||t.arrived<0||t.arrived>w.tick))return false;if(t.origin!==undefined||t.originSlot!==undefined){const origin=w.plots.find(q=>q.id===t.origin);if(!origin||!Number.isInteger(t.originSlot)||t.originSlot <0||t.state==='moving'&&t.start>w.tick&&t.originSlot >=parkingCapacity(w,origin))return false}for(const q of trafficSlots(w,t)){const slot=q.plot+':'+q.slot;if(slots.has(slot))return false;slots.add(slot)}if(t.state==='parked'){if(t.path.length)return false;continue}const i=t.path.length-c.path.length-1;if(t.path.length<2||t.path.length>257||i<0||c.target!==p.id||!t.path[i]||!trafficSame(t.path[i] ,c.position)||!trafficSame(t.path.at(-1) ,p.door)||!c.path.every((q,j)=>trafficSame(q,t.path[i+j+1] )))return false;for(let j=0;j<t.path.length;j++){const q=t.path[j] ;if(!q||!Number.isInteger(q.x)||!Number.isInteger(q.y)||!roads.has(q.y*64+q.x)||j&&Math.abs(q.x-t.path[j-1] .x)+Math.abs(q.y-t.path[j-1] .y)!==1)return false}for(const k of reservationKeys(t)){if(keys.has(k))return false;keys.add(k)}}return true}

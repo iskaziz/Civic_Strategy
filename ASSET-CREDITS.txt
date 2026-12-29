@@ -1,0 +1,13 @@
+CIVIC LEDGER — STREETS & STORIES, v0.135.0
+Kenney (kenney.nl): 17 CC0 1.0 GLB models from Nature Kit, Furniture Kit,
+Car Kit, and Animated Characters Retro, sourced via the TGE Assets catalogue
+(https://github.com/Hidencod/tge-assets). Full per-file provenance is in
+assets/kenney/manifest.json in the source distribution.
+https://creativecommons.org/publicdomain/zero/1.0/
+Three.js: MIT, see THREE-LICENSE.txt.
+All custom geometry, simulation, interface and previous original game audio
+are from the Civic Ledger project. Reference games are design benchmarks,
+not sources of proprietary assets.
+Streets & Stories: original parameterised character geometry, handcrafted
+architecture, district landmark geometry and authored pose curves were
+created within this project; no proprietary reference-game artwork used.

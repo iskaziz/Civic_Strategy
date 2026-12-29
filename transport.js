@@ -1,3 +1,4 @@
+import {busLeg} from './production.js';
                                                      
 import {route,key} from './navigation.js';
 import {transfer} from './ledger.js';
@@ -14,7 +15,7 @@ export function executeTransport(w      ,c                 ){
  const s=w.advanced.transport??={levels:[0,0,0,0],spending:0};s.levels[c.district] ++;s.spending+=cost;
  return w.districts[c.district]+' road network upgraded to tier '+s.levels[c.district];
 }
-                                                                                                                                                                   
+                                                                                                                                                                                           
 const transportPaths=new WeakMap                           ();
 export function freightVehicles(w      ,visualTick=w.tick)                 {
  let cache=transportPaths.get(w);if(!cache){cache=new Map();transportPaths.set(w,cache)}
@@ -30,6 +31,11 @@ export function freightVehicles(w      ,visualTick=w.tick)                 {
  }
  for(const b of w.businesses.filter(b=>!b.retired))b.shipments.forEach((s,i)=>vehicle(b.id+':'+i,firms.has(s.from)?'local':'import',s.from,b.id,s.quantity,s.departTick,s.arriveTick));
  w.advanced.regional.transit.forEach((s,i)=>{if(firms.has(s.from))vehicle('out:'+i,'export',s.from,s.to,s.quantity,s.departTick,s.arriveTick)});
+ // Construction deliveries are visualised over the existing four-tick material transit window.
+ for(const [id,job] of Object.entries(w.advanced.district?.projects??{})){if(visualTick>=job.delivery)continue;const p=plots.get(id);if(!p)continue;const end=p.door;const start={x:0,y:Math.floor(end.y/5)*5},k='build:'+id+':'+key(end);let path=cache.get(k);if(!path){path=[start,...route(roads,start,end)];cache.set(k,path)}if(key(path.at(-1) )!==key(end))continue;const progress=Math.max(0,Math.min(1,(visualTick-(job.delivery-4))/4)),index=progress*(path.length-1),a=path[Math.floor(index)] ,b=path[Math.min(path.length-1,Math.ceil(index))] ,f=index-Math.floor(index);out.push({id:'build:'+id,kind:'import',from:'external',to:id,quantity:1,eta:job.delivery,path,position:{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f},progress})}
+ for(const [id,job] of Object.entries(w.advanced.district?.maintenance??{})){if(visualTick>=job.arrive)continue;const p=plots.get(id);if(!p)continue;const b=p.door,a={x:0,y:Math.floor(b.y/5)*5},k='maintenance:'+id+':'+key(b);let path=cache.get(k);if(!path){path=[a,...route(roads,a,b)];cache.set(k,path)}if(key(path.at(-1) )!==key(b))continue;const progress=Math.max(0,Math.min(1,(visualTick-job.depart)/(job.arrive-job.depart))),i=progress*(path.length-1),q=path[Math.floor(i)] ,n=path[Math.min(path.length-1,Math.ceil(i))] ,f=i-Math.floor(i);out.push({id:'maintenance:'+id,kind:'maintenance',from:'external',to:id,quantity:1,eta:job.arrive,path,progress,position:{x:q.x+(n.x-q.x)*f,y:q.y+(n.y-q.y)*f}})}
+ for(const [j,line] of (w.advanced.district?.lines??[]).entries()){const leg=busLeg(w,line,visualTick);if(!leg)continue;const i=leg.progress*(leg.path.length-1),a=leg.path[Math.floor(i)] ,b=leg.path[Math.min(leg.path.length-1,Math.ceil(i))] ,f=i-Math.floor(i);out.push({id:'scheduled:'+j,kind:'shuttle',from:leg.from,to:leg.to,quantity:Object.values(w.advanced.district?.rides??{}).filter(r=>r.scheduled&&r.from===leg.from&&r.to===leg.to&&r.depart===leg.depart).length,eta:leg.arrive,path:leg.path,progress:leg.progress,position:{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}})}
+ for(const [id,o] of Object.entries(w.advanced.district?.operations??{}))if(o.maintenanceUntil!==undefined){const firm=firms.get(id);if(firm)vehicle('technician:'+id,'maintenance','external',id,1,o.maintenanceUntil-6,o.maintenanceUntil)}
  return out;
 }
-export function freightColour(kind                       ){return kind==='local'?'#f0ce76':kind==='import'?'#6de2eb':'#ec9be0'}
+export function freightColour(kind                       ){return kind==='maintenance'?'#b5e5a1':kind==='local'?'#f0ce76':kind==='import'?'#6de2eb':'#ec9be0'}

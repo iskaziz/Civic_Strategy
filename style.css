@@ -27,3 +27,44 @@
 #district-toast:not(:empty){animation:toast-in .16s ease-out}@keyframes toast-in{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#district-toast{animation:none}}
 @media(max-width:700px){.resource{padding-left:5px}.panel-head{font-size:12px}#camera-tools button{width:27px}.catalog-item small{padding:0 4px}}
+
+#sky-status{margin-left:8px;padding-left:8px;border-left:1px solid #d0dcb54d;font-size:10px;font-weight:500;letter-spacing:.3px;color:#e9dfb5}
+#camera-tools #render-mode{font-size:12px;font-weight:800}#people-toggle[aria-pressed=true]{background:#d7b77b;color:#243d34}
+.furniture-tabs{display:flex;gap:4px;margin-bottom:7px}.furniture-tabs button{flex:1;font-size:10px;padding:3px}
+.audio-settings select{max-width:105px;background:#294b41;border:1px solid #a4bda1;color:#f1ead0;border-radius:4px;padding:3px}
+@media(max-width:700px){#camera-tools{max-width:208px;flex-wrap:wrap}#camera-tools button{width:27px}#sky-status{display:block;border:0;margin-left:0;padding:1px 0 0;font-size:9px}#camera-tools{top:46px}}
+
+@media(min-width:701px){#district-palette:has([data-item-art]) .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#district-palette:has([data-item-art]) .catalog-item{min-height:73px;padding:3px 1px}#district-palette:has([data-item-art]) .catalog-item canvas{width:54px;height:39px}#district-palette:has([data-item-art]) .catalog-item strong{font-size:10px}#district-palette:has([data-item-art]) .catalog-item small{font-size:9px}}
+
+#living-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#district-map{position:relative;z-index:1;background:transparent}
+#map-caption,.map-help{z-index:2}
+
+.landscape-actions{border-top:1px solid #aabda04d;margin-top:8px;padding-top:5px}.landscape-actions h4{font-size:10px;color:#ddc995;margin:0 0 5px}.landscape-actions button{font-size:10px;padding:4px;min-width:60px}
+.park-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.park-grid button{font-size:11px;padding:6px 3px;white-space:normal}.landscape-actions small{display:block;margin-top:5px;color:#d4d9c6;font-size:10px}
+
+.item-edit{display:flex;gap:5px;align-items:stretch}.item-edit button:first-child{flex:1;text-align:left}.item-edit button:last-child{flex:0 0 30px;color:#f1bd98;text-align:center;font-size:18px;padding:2px}.item-edit button:last-child:hover{background:#88533e}.furniture-tabs button{min-width:0}
+
+/* Living Districts: contextual feedback and map-first focus */
+#focus-toggle{margin-left:6px;padding:2px 5px;font-size:10px;border:1px solid #b9c4a5;background:#36564b;color:#fff6dd;border-radius:4px}
+.focus-mode #district-palette,.focus-mode #district-context,.focus-mode #district-goal{display:none}
+.race-summary{padding:6px 8px;margin-bottom:8px;background:#182f2c;border-left:3px solid #e6be79;border-radius:4px}
+.guide-button{width:100%;color:#f8e7b5}
+#scenario-dialog{background:#25433b;color:#f7eed4;border:1px solid #c1c7a9;border-radius:12px;width:min(420px,calc(100vw - 32px));max-height:90dvh;overflow:auto;padding:20px;box-shadow:0 14px 70px #102720b0}
+#scenario-dialog::backdrop{background:#172b29b0;backdrop-filter:blur(3px)}
+#scenario-dialog h2{margin:0;font:700 24px Georgia,serif}
+#scenario-dialog p{font-size:13px;margin:8px 0 14px}
+#scenario-dialog label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:13px}
+#scenario-dialog label.check{justify-content:flex-start}
+#scenario-dialog select,#scenario-dialog input:not([type=checkbox]){width:60%;padding:7px;background:#17352e;color:#fff6dd;border:1px solid #a2b9a0;border-radius:5px}
+#scenario-dialog button{padding:8px 12px;background:#416655;color:#f7eed4;border:1px solid #a2b9a0;border-radius:5px}
+#scenario-dialog button.primary{background:#e6be79;color:#23382f;font-weight:bold}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}#scenario-error{color:#ffb4a5}
+@media(max-width:700px){#focus-toggle{margin-left:0;margin-top:2px}#scenario-dialog{padding:14px}#scenario-dialog label{font-size:12px}}
+
+@media(max-width:700px){#focus-toggle{position:absolute;left:100%;top:3px;margin:0 0 0 4px;white-space:nowrap;background:#25463e}}
+
+.facade-options{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.facade-options button{min-width:0;padding:5px 2px}.facade-options .selected-facade{background:#e1c78c;color:#244037;opacity:1}
+.rival-review{border-left:3px solid #d5b576;padding:5px 8px;background:#17382f;margin:6px 0;border-radius:4px}
+#district-context [data-act=person-track]{width:100%;margin:5px 0}

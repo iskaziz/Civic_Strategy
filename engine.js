@@ -1,3 +1,5 @@
+import {trafficPlan,trafficAdvance} from './traffic.js';
+import {residentErrand} from './district-life.js';
                                                                      
 import {createWorld,CONFIG} from './world.js';
 import {transfer,auditLedger} from './ledger.js';
@@ -23,8 +25,10 @@ import {executeTransport,transportSpeed,freightLevel} from './transport.js';
                                                      
 import {foundingPermit,executeFounding} from './founding.js';
                                                    
+import {productionSale,productionManufactured,productionRate} from './production.js';
 import {executeDistrict,districtTick,districtCrew,districtReady,districtService} from './district.js';
                                                    
+import {districtTravelSpeed,transitBoard,transitArrive,weatherDelay,choosePark,leisurePark,parkScore} from './neighbourhood.js';
 import {marketProfile,dailyPortfolioMetrics} from './balance.js';
 export class Engine {
           world      ;
@@ -53,8 +57,9 @@ export class Engine {
          event(kind       ,message       ){this.world.events.push({tick:this.world.tick,kind,message});if(this.world.events.length>300)this.world.events.shift()}
          home(c        ){return this.plots.get(this.households.get(c.household) .home) }
          travel(c        ,p     ,activity                    ){
+  if(c.path.length&&this.world.advanced.district?.traffic?.cars[c.id]?.state==='moving')return;
   const k=key(c.position)+':'+key(p.door);let path=this.routes.get(k);if(!path){path=route(this.roads,c.position,p.door);if(this.routes.size>10000)this.routes.clear();this.routes.set(k,path)}
-  c.path=path.slice();c.target=p.id;c.activity=activity;
+  c.path=path.slice();c.target=p.id;c.activity=activity;transitBoard(this.world,c,p);trafficPlan(this.world,c,p);
  }
          hire(){
   const w=this.world;const g=w.advanced.governance;if(g.active)for(const b of w.businesses.filter(b=>!b.retired)){if(b.wage<g.minimumWage){b.wage=g.minimumWage;g.violations++}}
@@ -101,28 +106,29 @@ export class Engine {
      if(qty>0&&unit<=b.cost*yieldUnits*1.25&&this.pay(b.account,d.account,qty*wholesale,'local wholesale')){
       if(freight)this.pay(b.account,'external',qty*freight,'freight charge');
       this.consume(d,qty);d.sales+=qty;d.dailySales+=qty;d.revenue+=qty*wholesale;d.finance.localSales+=qty;
-      b.shipments.push({from:d.id,quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+2+Math.ceil(distance(d)/(10+plan.fleet*3+level*3))});b.finance.localPurchases+=qty;b.expenses+=qty*unit;
+      b.shipments.push({from:d.id,quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+(w.advanced.district?.frontage?.[b.plot]==='loading'?1:2)+Math.ceil(distance(d)/(10+plan.fleet*3+level*3))+weatherDelay(w)});b.finance.localPurchases+=qty;b.expenses+=qty*unit;
      }
     }
    }
    const unit=Math.ceil(b.cost*yieldUnits*marketProfile(w).input),qty=Math.min(need(),Math.floor(available()/unit));
-   if(qty&&this.pay(b.account,'external',qty*unit,'inventory import')){b.shipments.push({from:'external',quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+Math.max(3,10-plan.fleet-freightLevel(w,b))});b.expenses+=qty*unit}
+   if(qty&&this.pay(b.account,'external',qty*unit,'inventory import')){b.shipments.push({from:'external',quantity:qty,value:qty*unit,departTick:w.tick,arriveTick:w.tick+Math.max(3,10-plan.fleet-freightLevel(w,b)-(w.advanced.district?.frontage?.[b.plot]==='loading'?1:0))+weatherDelay(w)});b.expenses+=qty*unit}
   }
  }
          shop(c        ,sector                )        {
   const h=this.households.get(c.household) ;const options=this.world.businesses.filter(b=>b.sector===sector&&b.open&&b.staff.length>0&&b.stock>0&&b.dailySales<b.staff.length*(sector==='food'?12:9)&&this.cash(h.account)>=b.price&&(sector==='food'||this.cash(h.account)-b.price>=h.rent*2));
   let best                   ;let score=-Infinity;const priceSensitivity=marketProfile(this.world).priceSensitivity;
-  for(const b of options){const p=this.plots.get(b.plot) ;const d=Math.abs(c.position.x-p.door.x)+Math.abs(c.position.y-p.door.y);const s=b.quality*0.4+campaignBoost(this.world,b)+(b.advertisingActive?Math.min(8,b.advertising/625):0)-b.price/100*c.priceSensitivity*priceSensitivity-d*0.55+nextRandom(this.world)*12;if(s>score){best=b;score=s}}
+  for(const b of options){const p=this.plots.get(b.plot) ;const d=Math.abs(c.position.x-p.door.x)+Math.abs(c.position.y-p.door.y);const s=b.quality*0.4+(this.world.advanced.district?.frontage?.[b.plot]==='parking'?2:0)+campaignBoost(this.world,b)+(b.advertisingActive?Math.min(8,b.advertising/625):0)-b.price/100*c.priceSensitivity*priceSensitivity-d*(0.55+weatherDelay(this.world)*.12)+nextRandom(this.world)*12;if(s>score){best=b;score=s}}
   if(!best)return false;this.travel(c,this.plots.get(best.plot) ,'shop');return true;
  }
          arrive(c        ){
+  transitArrive(this.world,c);
   if(c.activity==='commute'){c.activity='work';return}
   if(c.activity==='return'){c.activity='home';return}
   if(c.activity!=='shop')return;
   const w=this.world;const b=w.businesses.find(b=>b.plot===c.target&&!b.retired);const h=this.households.get(c.household) ;
   if(b&&b.open&&b.stock>0&&!districtService(w,b,c.id))return;
   if(b&&!b.retired&&b.open&&b.stock>0&&b.staff.length>0&&b.dailySales<b.staff.length*(b.sector==='food'?12:9)&&this.pay(h.account,b.account,b.price,'consumer '+b.sector)){
-   this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;c.satisfaction=Math.min(100,c.satisfaction+1);
+   this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;productionSale(w,b,c);c.satisfaction=Math.min(100,c.satisfaction+1);
    if(b.sector==='food'){c.meals++;c.ateToday=true;w.daily.foodSales++}else{c.retailToday=true;w.daily.retailSales++}
   }else if(b){b.lost++}
   const hour=w.tick%48;
@@ -160,16 +166,21 @@ export class Engine {
    developmentTick(w);regionalTick(w);if(t===0){this.hire();for(const b of w.businesses)b.dailySales=0;runTradeOrders(w,'import');this.procure()}
    for(const b of w.businesses)receiveMaterials(b,w.tick)
    const constructionCrew=districtCrew(w);for(const c of w.citizens){
-    if(constructionCrew.has(c.id)){for(let j=0,limit=transportSpeed(w,c.position);j<limit&&c.path.length;j++)c.position=c.path.shift() ;continue}
+    if(constructionCrew.has(c.id)){for(let j=0,limit=districtTravelSpeed(w,c,transportSpeed(w,c.position));j<limit&&c.path.length;j++)c.position=c.path.shift() ;continue}
+    if(t===14||t===46){if(w.advanced.district?.leisure)delete w.advanced.district.leisure[c.id]}
     if(t===14&&c.employer){const b=this.businesses.get(c.employer) ;this.travel(c,this.plots.get(b.plot) ,'commute')}
     if(c.activity==='work'&&t>=16&&t<34)c.worked++;
-    if(t===34){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
-    if(t===40&&!c.ateToday&&c.activity!=='shop')this.shop(c,'food');
+    if(residentErrand(w,c))this.shop(c,'food');
+    if(t===34&&!(w.advanced.district&&(w.advanced.founding?.stage??0)>=1&&c.ateToday)){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
+    if(t===40&&!c.ateToday&&c.activity!=='shop'&&!leisurePark(w,c))this.shop(c,'food');
+    if(t===38){const park=choosePark(w,c);if(park){w.advanced.district .leisure??={};w.advanced.district .leisure[c.id]=park.id;this.travel(c,park,'idle')}}
+    if(t===34&&w.advanced.district&&(w.advanced.founding?.stage??0)>=1&&c.ateToday&&c.activity==='work')this.travel(c,this.home(c),'return');
+    if(t===42&&leisurePark(w,c)){if(!c.path.length){const park=leisurePark(w,c) ;c.satisfaction=Math.min(100,c.satisfaction+Math.min(2,parkScore(w,park)));const d=w.advanced.district ;const needs=d.needs?.[c.id];if(needs)needs.lastPark={plot:park,tick:w.tick};d.parkWear??={};d.parkWear[park]=Math.min(12,(d.parkWear[park]??0)+1)}delete w.advanced.district .leisure [c.id];this.travel(c,this.home(c),'return')}
     if(t===46&&c.activity!=='home')this.travel(c,this.home(c),'return');
-    for(let j=0,limit=transportSpeed(w,c.position);j<limit&&c.path.length;j++)c.position=c.path.shift() ;
-    if(!c.path.length&&['commute','shop','return'].includes(c.activity))this.arrive(c);
+    if(trafficAdvance(w,c)===undefined)for(let j=0,limit=districtTravelSpeed(w,c,transportSpeed(w,c.position));j<limit&&c.path.length;j++)c.position=c.path.shift() ;
+    if(!c.path.length&&c.activity==='idle')transitArrive(w,c);if(!c.path.length&&['commute','shop','return'].includes(c.activity))this.arrive(c);
    }
-   if(t===28)for(const b of w.businesses)manufacture(b,b.staff.filter(id=>this.citizens.get(id) .worked>=6).length,productRule(w,b).yield,productRule(w,b).rate,firmPlan(w,b).warehouse);
+   if(t===28)for(const b of w.businesses){const before=b.produced;manufacture(b,b.staff.filter(id=>this.citizens.get(id) .worked>=6).length,productRule(w,b).yield,Math.max(1,Math.floor(productRule(w,b).rate*productionRate(w,b))),firmPlan(w,b).warehouse);productionManufactured(w,b,b.produced-before)}
    if(t===29)runTradeOrders(w,'export');
    if(t===47){this.closeDay();civicDaily(w);governanceDaily(w);corporateDaily(w);regionalDaily(w);const report=w.reports.at(-1) ;report.householdCash=w.households.reduce((n,h)=>n+w.ledger.balances[h.account] ,0);report.businessCash=w.businesses.reduce((n,b)=>n+w.ledger.balances[b.account] ,0);report.externalNet=w.openingExternal-w.ledger.balances.external ;report.transactions=w.ledger.entries.length;report.metrics=dailyPortfolioMetrics(w);updateCampaign(w);this.reindex()}w.tick++;developmentTick(w);if(districtTick(w))this.reindex();
   }
