@@ -1,4 +1,4 @@
-CIVIC LEDGER — STREETS & STORIES, v0.135.0
+CIVIC LEDGER — STREETS & STORIES, v0.143.0
 Kenney (kenney.nl): 17 CC0 1.0 GLB models from Nature Kit, Furniture Kit,
 Car Kit, and Animated Characters Retro, sourced via the TGE Assets catalogue
 (https://github.com/Hidencod/tge-assets). Full per-file provenance is in

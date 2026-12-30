@@ -1,3 +1,4 @@
+import {resourceSite,resourceCapacity,canGather} from './flow.js';
 import {includesRoomCell} from './production.js';
                                                          
 import {SIZE} from './navigation.js';
@@ -154,7 +155,7 @@ export function drawNewCity(c      ,w      ,overlay       ,colour               
   if(p.id===selected||p.owner==='player'){const q=isoProject(p.x+2,p.y+2);objects.push([p.x+p.y+8.1,()=>{c.fillStyle='#363e35';c.fillRect(q.x-.41,q.y+1.06,.82,.31);c.font='bold .22px system-ui';c.fillStyle='#f2d595';c.textAlign='center';c.fillText(p.id,q.x,q.y+1.29)}])}
   if(p.kind==='vacant'&&n%9===0){const q=isoProject(p.x+2.9,p.y+3.35);c.fillStyle='#80684a';c.fillRect(q.x-.04,q.y-.25,.08,.25);c.fillStyle='#e4c578';c.fillRect(q.x-.16,q.y-.41,.32,.18)}
  }
- if(agents)for(const citizen of w.citizens){const pose=poses?.get(citizen.id)??{position:citizen.position,moving:false,direction:{x:0,y:0},phase:0};objects.push([pose.position.x+pose.position.y+1,()=>pedestrian(c,citizen,pose,selected===citizen.id)])}
+ if(agents)for(const citizen of w.citizens){if(w.advanced.district?.routines?.people[citizen.id])continue;const pose=poses?.get(citizen.id)??{position:citizen.position,moving:false,direction:{x:0,y:0},phase:0};objects.push([pose.position.x+pose.position.y+1,()=>pedestrian(c,citizen,pose,selected===citizen.id)])}
  if(showFreight)for(const v of freightVehicles(w,visualTick))objects.push([v.position.x+v.position.y+1.05,()=>truck(c,v)]);
  for(const [,paint] of objects.sort((a,b)=>a[0]-b[0]))paint();
 }
@@ -165,7 +166,11 @@ export function drawCommandIcon(ctx      ,kind       ){
  function path(points           ,colour       ){ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(points[0] [0] ,points[0] [1] );for(const p of points.slice(1))ctx.lineTo(p[0] ,p[1] );ctx.closePath();ctx.fill()}
  function wheel(x       ,y       ){ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=K;ctx.fill();ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fillStyle=C;ctx.fill()}
  ctx.clearRect(0,0,32,30);
- if(kind==='portfolio'){r(5,12,21,14,G);path([[3,13],[15,3],[29,13]],R);r(8,15,5,5,B);r(20,15,4,5,B);r(14,18,5,8,D);r(3,26,27,2,C)}
+ if(kind==='move'){path([[3,11],[19,11],[19,4],[30,15],[19,26],[19,19],[3,19]],C);r(4,12,13,2,D)}
+ else if(kind==='gather'){path([[5,28],[3,25],[20,5],[23,8]],D);path([[13,6],[26,3],[30,8],[20,10],[16,13]],G);r(20,20,9,7,C)}
+ else if(kind==='people'){ctx.fillStyle=C;ctx.beginPath();ctx.arc(16,7,5,0,Math.PI*2);ctx.fill();r(10,14,12,13,G);r(4,16,5,10,D);r(23,16,5,10,D)}
+ else if(kind==='stop'){r(7,6,18,18,R);r(10,9,12,12,C)}
+ else if(kind==='portfolio'){r(5,12,21,14,G);path([[3,13],[15,3],[29,13]],R);r(8,15,5,5,B);r(20,15,4,5,B);r(14,18,5,8,D);r(3,26,27,2,C)}
  else if(kind==='industry'){r(3,13,26,13,G);path([[3,13],[11,7],[11,13],[19,7],[19,13],[29,13]],D);r(24,2,4,11,R);r(6,17,6,6,B);r(14,17,6,6,B);r(23,17,3,9,K)}
  else if(kind==='transport'){r(3,10,17,12,C);r(20,14,9,8,G);r(22,14,5,4,B);r(2,22,28,2,D);wheel(8,24);wheel(24,24)}
  else if(kind==='city'){path([[2,11],[16,2],[30,11]],C);r(4,11,24,3,D);for(let i=0;i<4;i++)r(6+i*6,14,3,11,G);r(3,25,26,3,C)}
@@ -179,8 +184,8 @@ export function drawCommandIcon(ctx      ,kind       ){
 }
 
 let districtLandCache                                                                                                   ;
-function districtLandscape(c      ,show       ,fringe       ){
- const all=[...show,...fringe],key=all.map(p=>p.id+':'+p.x+':'+p.y+':'+p.kind+':'+p.owner).join('|')+'#'+show.length;
+function districtLandscape(c      ,show       ,fringe       ,w      ){
+ const all=[...show,...fringe],key=all.map(p=>p.id+':'+p.x+':'+p.y+':'+p.kind+':'+p.owner).join('|')+'#'+show.length+'#'+JSON.stringify(w.advanced.district?.flow?.sites??{})+'#'+JSON.stringify(w.advanced.district?.parks??{});
  if(districtLandCache?.key===key){const a=districtLandCache;c.drawImage(a.surface,a.left,a.top,a.width,a.height);return}
  const lowX=Math.min(...all.map(p=>p.x))-6,highX=Math.max(...all.map(p=>p.x))+10,lowY=Math.min(...all.map(p=>p.y))-6,highY=Math.max(...all.map(p=>p.y))+10;
  const a=isoProject(lowX,highY),b=isoProject(highX,lowY),u=isoProject(lowX,lowY),v=isoProject(highX,highY),left=a.x-1,top=u.y-2,width=b.x-a.x+2,height=v.y-u.y+4,scale=Math.min(110,2400/Math.max(width,height));
@@ -195,7 +200,7 @@ function districtLandscape(c      ,show       ,fringe       ){
  for(let j=0;j<10;j++){ground(g,p.x+.05+j*.39,p.y+.04,.365,.23,'#cdcbb4',.025,'#8b958266');ground(g,p.x+.04,p.y+.05+j*.39,.23,.365,'#c2c2a9',.025,'#88967d66')}
  for(let j=0;j<4;j++){ground(g,p.x+j*1.0+.1,p.y-.53,.56,.045,'#ded9b9');ground(g,p.x-.52,p.y+j*1.0+.1,.045,.56,'#ded9b9')}
  for(let j=0;j<5;j++){ground(g,p.x-.9+j*.17,p.y-.12,.085,.28,'#e8e3ce');ground(g,p.x-.12,p.y-.9+j*.17,.28,.085,'#e8e3ce')}
- if(p.kind==='vacant'){for(let j=0;j<100;j++){const x=p.x+.27+noise(n*77+j)*3.48,y=p.y+.27+noise(n*33+j)*3.48;ground(g,x,y,.05+noise(j+n)*.22,.05,['#7b9a5260','#c2c68c90','#90a961'][j%3] )}}
+ if(p.kind==='vacant'){if(canGather(w,p.id)){const site=resourceSite(w,p.id);ground(g,p.x+.2,p.y+.45,1.55,2,site.kind==='produce'?'#98734c':'#a4a092');for(let k=0;k<Math.ceil(site.remaining/resourceCapacity(site.kind)*12);k++){const x=p.x+.33+k%3*.49,y=p.y+.57+Math.floor(k/3)*.47;ground(g,x,y,.31,.30,site.kind==='produce'?'#638c42':'#858a84',.09,site.kind==='produce'?'#cbb44e':'#bab9aa')}}for(let j=0;j<100;j++){const x=p.x+.27+noise(n*77+j)*3.48,y=p.y+.27+noise(n*33+j)*3.48;ground(g,x,y,.05+noise(j+n)*.22,.05,['#7b9a5260','#c2c68c90','#90a961'][j%3] )}}
  else for(let j=0;j<8;j++)ground(g,p.x+.3+j*.43,p.y+3.66,.40,.28,'#d2c8aa',.015,'#9d967c70');
  // Tiny verge bollards, street lights and planted beds.
  if(n%2===0){const q=isoProject(p.x+.10,p.y+.12);g.fillStyle='#425945';g.fillRect(q.x-.025,q.y-.65,.05,.65);g.fillRect(q.x-.025,q.y-.68,.21,.035);g.fillStyle='#f3e9c8';g.fillRect(q.x+.12,q.y-.67,.10,.045)}
@@ -206,9 +211,9 @@ function districtLandscape(c      ,show       ,fringe       ){
  districtLandCache={key,surface,left,top,width,height};c.drawImage(surface,left,top,width,height);
 }
 /** Compact district rendering: only active parcels and adjacent expansion opportunities. */
-export function paintDistrict(c      ,w      ,show       ,fringe       ,selected            ,hover            ,ghost               ,interior            ,visual       ,poses         ,freightTick=w.tick,vehicles                                    ){
+export function paintDistrict(c      ,w      ,show       ,fringe       ,selected            ,hover            ,ghost               ,interior            ,visual       ,poses         ,freightTick=w.tick,vehicles                                    ,roomLevel=0){
  const d=w.advanced.district ,active=new Set(show.map(p=>p.id));const bounds=show.concat(fringe);
- districtLandscape(c,show,fringe);for(const p of show){for(const t of d.parks?.[p.id]??[]){const x=p.x+.25+(t.x+.5)*3.5/6,y=p.y+.25+(t.y+.5)*3.5/6;if(t.kind==='tree')tree(c,x,y,Number(p.id.slice(1))+t.x*6+t.y,.5);else if(t.kind==='bench')block(c,x-.22,y-.11,.44,.22,0,.18,'#b78353','#78553a','#d9b38a');else if(t.kind==='path')ground(c,x-.27,y-.27,.54,.54,'#c8bda5',.035);else if(t.kind==='flowers')ground(c,x-.22,y-.22,.44,.44,'#d99886',.05);else block(c,x-.24,y-.24,.48,.48,.025,.15,'#90b8bf','#759aa5','#88c6d2')}if(d.stops?.includes(p.id))block(c,p.x+.25,p.y+.1,.6,.4,0,.6,'#4c8b83','#396d68','#75b3a1')}for(const p of show)for(const asset of d.landscape?.[p.id]??[]){if(asset==='tree')tree(c,p.x+3.65,p.y+2.9,Number(p.id.slice(1))+124,.65);if(asset==='bench')block(c,p.x+.77,p.y+3.57,.54,.22,0,.17,'#b78353','#78553a','#d9b38a');if(asset==='flowers')for(let j=0;j<4;j++)ground(c,p.x+.14+j*.17,p.y+3.28,.13,.14,['#e1ae6c','#bd7556','#dfd29c'][j%3] ,.025)}
+ districtLandscape(c,show,fringe,w);for(const p of show){for(const t of d.parks?.[p.id]??[]){const x=p.x+.25+(t.x+.5)*3.5/6,y=p.y+.25+(t.y+.5)*3.5/6;if(t.kind==='tree')tree(c,x,y,Number(p.id.slice(1))+t.x*6+t.y,.5);else if(t.kind==='bench')block(c,x-.22,y-.11,.44,.22,0,.18,'#b78353','#78553a','#d9b38a');else if(t.kind==='path')ground(c,x-.27,y-.27,.54,.54,'#c8bda5',.035);else if(t.kind==='flowers')ground(c,x-.22,y-.22,.44,.44,'#d99886',.05);else block(c,x-.24,y-.24,.48,.48,.025,.15,'#90b8bf','#759aa5','#88c6d2')}if(d.stops?.includes(p.id))block(c,p.x+.25,p.y+.1,.6,.4,0,.6,'#4c8b83','#396d68','#75b3a1')}for(const p of show)for(const asset of d.landscape?.[p.id]??[]){if(asset==='tree')tree(c,p.x+3.65,p.y+2.9,Number(p.id.slice(1))+124,.65);if(asset==='bench')block(c,p.x+.77,p.y+3.57,.54,.22,0,.17,'#b78353','#78553a','#d9b38a');if(asset==='flowers')for(let j=0;j<4;j++)ground(c,p.x+.14+j*.17,p.y+3.28,.13,.14,['#e1ae6c','#bd7556','#dfd29c'][j%3] ,.025)}
 
  for(const p of bounds){
  if(p.id===selected||p.id===hover||ghost?.id===p.id){const colour=ghost?.id===p.id?'#f8dc77':'#fff1b0';ground(c,p.x+.04,p.y+.04,3.92,3.92,ghost?.id===p.id?'#ebc86b40':'#ffffff05',.025,colour);for(const [dx,dy] of [[0,0],[3.9,0],[0,3.9],[3.9,3.9]]){const x=p.x+.05+dx ,y=p.y+.05+dy ,q=isoProject(x,y);c.fillStyle=colour;c.beginPath();c.arc(q.x,q.y,.075,0,Math.PI*2);c.fill()}}
@@ -220,17 +225,17 @@ export function paintDistrict(c      ,w      ,show       ,fringe       ,selected
  for(let j=0;j<4;j++){const xx=p.x+.40+j*.34;block(c,xx,p.y+3.1,.26,.24,0,.20,'#b18c57','#79623e','#dab77d')}if(progress>.25)block(c,p.x+.65,p.y+.65,2.7,2.7,.1,.3+progress*.6,'#ac9677','#8b785e','#c8bda3');for(let i=0;i<3;i++){edge(c,[p.x+.3+i*1.6,p.y+3.7,0],[p.x+.3+i*1.6,p.y+3.7,1.4],'#efc668',.075);edge(c,[p.x+.3,p.y+3.7,i*.52],[p.x+3.5,p.y+3.7,i*.52],'#efc668',.06)}
  for(let i=0;i<(job?.crew.length??2);i++){const worker=w.citizens.find(c=>c.id===job?.crew[i]);if(worker&&worker.position.x===p.door.x&&worker.position.y===p.door.y)pedestrian(c,worker,{position:{x:p.x+.1+i*.7,y:p.y+2.7},moving:true,direction:{x:1,y:0},phase:visual},false)}
  for(let k=0;k<3;k++){const xx=p.x+.35+k*1.6;edge(c,[xx,p.y+.35,0],[xx,p.y+.35,1.35],'#ae873e',.045);edge(c,[xx,p.y+.35,1.35],[xx,p.y+3.7,1.35],'#d3b063',.035)}const q=isoProject(p.x+2,p.y+2);c.fillStyle='#263b3d';c.fillRect(q.x-.85,q.y-1.1,1.7,.17);c.fillStyle='#f5cb6d';c.fillRect(q.x-.85,q.y-1.1,1.7*progress,.17);return}
- if(interior===p.id&&d.interiors[p.id]){paintDistrictInterior(c,p,d.interiors[p.id] ,w,firm,visual);return}
+ if(interior===p.id&&d.interiors[p.id]){paintDistrictInterior(c,p,d.interiors[p.id] ,w,firm,visual,roomLevel);return}
  cachedBuilding(c,p,developmentLevel(w,p));if(p.owner==='player'){const q=isoProject(p.x+2,p.y+2),h=architectureHeight(p,developmentLevel(w,p))+1.0;c.fillStyle=firm?.open?'#267658':'#9b713a';c.beginPath();c.arc(q.x,q.y-h,.18,0,Math.PI*2);c.fill();c.strokeStyle='#f4f3d2';c.lineWidth=.04;c.stroke();c.fillStyle='#fff5ce';c.font='bold .23px system-ui';c.textAlign='center';c.fillText(firm?.open?'✓':'Ⅱ',q.x,q.y-h+.075)}
  }]);}
  const visible=(x       ,y       )=>show.some(p=>x>=p.x-1&&x<p.x+4&&y>=p.y-1&&y<p.y+4);
- for(const citizen of w.citizens){const pose=poses?.get(citizen.id)??{position:citizen.position,moving:false,direction:{x:0,y:0},phase:visual};if(!visible(pose.position.x,pose.position.y))continue;const car=d.traffic?.cars[citizen.id],r=d.rides?.[citizen.id];if(car?.state==='moving'&&freightTick>=car.start){objects.push([pose.position.x+pose.position.y+1,()=>privateCarArt(c,pose.position.x+.5,pose.position.y+.5,Math.abs(pose.direction.x)>=Math.abs(pose.direction.y),'#b16c5b')]);continue}if(r?.scheduled&&r.arrive===undefined)continue;objects.push([pose.position.x+pose.position.y+1,()=>pedestrian(c,citizen,pose,false)])}
+ for(const citizen of w.citizens){if(w.advanced.district?.routines?.people[citizen.id])continue;const pose=poses?.get(citizen.id)??{position:citizen.position,moving:false,direction:{x:0,y:0},phase:visual};if(!visible(pose.position.x,pose.position.y))continue;const car=d.traffic?.cars[citizen.id],r=d.rides?.[citizen.id];if(car?.state==='moving'&&freightTick>=car.start){objects.push([pose.position.x+pose.position.y+1,()=>privateCarArt(c,pose.position.x+.5,pose.position.y+.5,Math.abs(pose.direction.x)>=Math.abs(pose.direction.y),'#b16c5b')]);continue}if(r?.scheduled&&r.arrive===undefined)continue;objects.push([pose.position.x+pose.position.y+1,()=>pedestrian(c,citizen,pose,false)])}
  for(const car of Object.values(d.traffic?.cars??{})){const waiting=car.state==='moving'&&freightTick<car.start;if(car.state!=='parked'&&!waiting)continue;const p=show.find(q=>q.id===(waiting?car.origin:car.plot));if(!p)continue;const angle=p.door.y>=p.y+4?0:p.door.x>=p.x+4?Math.PI/2:p.door.y<p.y?Math.PI:3*Math.PI/2,local=(waiting?car.originSlot:car.slot)===0?-.92:.92,x=p.x+2+local*Math.cos(angle)+1.93*Math.sin(angle),y=p.y+2-local*Math.sin(angle)+1.93*Math.cos(angle);objects.push([x+y+1,()=>privateCarArt(c,x,y,Math.abs(Math.cos(angle))>.5,'#548996')])}
  for(const v of vehicles??freightVehicles(w,freightTick)){if(visible(v.position.x,v.position.y))objects.push([v.position.x+v.position.y+1,()=>truck(c,v)])}
  for(const [,paint] of objects.sort((a,b)=>a[0]-b[0]))paint();
  if(ghost){c.globalAlpha=.55;paintBuilding(c,ghost,1);c.globalAlpha=1}
 }
-function paintDistrictInterior(c      ,p     ,i                                                           ,w      ,b                                      ,visual       ){
+function paintDistrictInterior(c      ,p     ,i                                                           ,w      ,b                                      ,visual       ,roomLevel=0){
  const x=p.x+.25,y=p.y+.25,cell=3.5/6;if(!i.cells)ground(c,x-.06,y-.06,3.62,3.62,'#c8c9aa');for(let row=0;row<6;row++)for(let col=0;col<6;col++)if(includesRoomCell(i,col,row))ground(c,x+col*cell,y+row*cell,cell,cell,i.floor==='tile'?(row+col)%2?'#e4e6d7':'#a8bdba':(row+col)%2?'#d2b18b':'#c3a078',.08,'#a28c7030');if(i.floor==='wood')for(let row=0;row<6;row++)for(let col=0;col<6;col++){if(!includesRoomCell(i,col,row))continue;const xx=x+col*cell,yy=y+row*cell;for(let j=1;j<4;j++)edge(c,[xx,yy+j*cell/4,.083],[xx+cell,yy+j*cell/4,.083],'#77594339',.012);edge(c,[xx+cell*.45,yy,.084],[xx+cell*.45,yy+cell/4,.084],'#99735540',.012)}for(const [key,zone] of Object.entries(i.zones??{})){const [col,row]=key.split(',').map(Number);ground(c,x+col *cell,y+row *cell,cell,cell,({service:'#b6d4b88a',work:'#9bb8ce8a',storage:'#d8b9818a'})[zone],.085)}const door=[{x:2,y:5},{x:5,y:2},{x:3,y:0},{x:0,y:3}][i.rotation] ;
  const wall=(side        ,index       ,high       )=>{const axis=side?door.y:door.x,opens=side?door.x===index:door.y===index,origin=(side?x+index*cell:y+index*cell)+(index===5?cell-.115:0);for(let j=0;j<6;j++){if(opens&&j===axis||!includesRoomCell(i,side?index:j,side?j:index))continue;const u=side?origin:x+j*cell,v=side?y+j*cell:origin;block(c,u,v,side?.115:cell,side?cell:.115,.08,high,'#b7c2b4','#839b92','#e9e8d8');if(high>.3){block(c,u,v,side?.13:cell,side?cell:.13,.12,.13,'#6e8d83','#57746d','#aec3ae');if(j%2===1&&!opens){const a=side?u+.118:u+.07,b=side?v+.07:v+.118;windowFace(c,a,b,.39,.37,.25,side,false)}}}};
  wall(false,0,.78);wall(true,0,.78);wall(false,5,.13);wall(true,5,.13);
@@ -240,7 +245,8 @@ function paintDistrictInterior(c      ,p     ,i                                 
  for(const item of [...i.items].sort((a,b)=>a.x+a.y-b.x-b.y)){paintDistrictFurniture(c,item.kind,x+item.x*cell+.025,y+item.y*cell+.025,item.rotation)}
  ground(c,x+door.x*cell+.04,y+door.y*cell+.04,cell-.08,cell-.08,'#e9ce8e',.09);
 
- if(b){const occupied=new Set(i.items.map(it=>it.x+','+it.y)),free=Array.from({length:36},(_,j)=>({x:j%6,y:Math.floor(j/6)})).filter(q=>includesRoomCell(i,q.x,q.y)&&!occupied.has(q.x+','+q.y));const workers=b.staff.filter(id=>w.citizens.find(c=>c.id===id)?.activity==='work'),customers=Object.entries(w.advanced.district .queue).filter(([,q])=>q.firm===b.id).map(([id])=>id);
+ if(w.advanced.district?.routines){for(const [id,r] of Object.entries(w.advanced.district.routines.people)){if(r.plot!==p.id||(r.level??0)!==roomLevel)continue;const person=w.citizens.find(q=>q.id===id);if(!person)continue;const q=r.pos;pedestrian(c,person,{position:{x:x+(q.x+.5)*cell-.5,y:y+(q.y+.5)*cell-.5},moving:r.path.length>0,direction:r.path.length?{x:r.path[0] .x-q.x,y:r.path[0] .y-q.y}:{x:0,y:0},phase:visual},false)}}
+ else if(b){const occupied=new Set(i.items.map(it=>it.x+','+it.y)),free=Array.from({length:36},(_,j)=>({x:j%6,y:Math.floor(j/6)})).filter(q=>includesRoomCell(i,q.x,q.y)&&!occupied.has(q.x+','+q.y));const workers=b.staff.filter(id=>w.citizens.find(c=>c.id===id)?.activity==='work'),customers=Object.entries(w.advanced.district .queue).filter(([,q])=>q.firm===b.id).map(([id])=>id);
  for(const [k,id] of [...workers,...customers].entries()){const person=w.citizens.find(z=>z.id===id),q=free[k];if(!person||!q)continue;pedestrian(c,person,{position:{x:x+(q.x+.5)*cell-.5,y:y+(q.y+.5)*cell-.5},moving:false,direction:{x:0,y:0},phase:visual},false)}
  }
 

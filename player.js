@@ -1,4 +1,5 @@
                                                            
+import {CONSTRUCTION_ESCROW} from './activity-clock.js';
 import {account,transfer} from './ledger.js';
 import {housingImprovementValue,projectValue} from './development.js';
 import {newFinance} from './world.js';
@@ -27,8 +28,8 @@ export function playerPortfolio(w      ){
  const plots=w.plots.filter(p=>p.owner==='player'),firms=w.businesses.filter(b=>!b.retired&&plots.some(p=>p.id===b.plot)),cash=w.ledger.balances.player ;
  const businessCash=firms.reduce((v,b)=>v+w.ledger.balances[b.account] ,0),land=plots.reduce((v,p)=>v+(w.landBasis[p.id]??0),0),assets=firms.reduce((v,b)=>v+b.finance.assetCost,0),stock=firms.reduce((v,b)=>v+b.finance.inventoryValue+pipelineValue(b),0),liabilities=firms.reduce((v,b)=>v+debt(b),0),profit=firms.reduce((v,b)=>v+earnings(b)-b.ownerEarningsBasis,0);
  const minorityBasis=Object.values(w.advanced.corporate.holdings).reduce((n,h)=>n+h.basis,0);
- const construction=projectValue(w);
- return {plots,firms,cash,construction,minorityBasis,rentIncome:w.rentIncome,propertyMaintenance:w.propertyMaintenance,businessCash,land,assets,stock,liabilities,profit,bookEquity:cash+businessCash+land+assets+stock+minorityBasis+construction-liabilities,employees:firms.reduce((v,b)=>v+b.staff.length,0)};
+ const construction=projectValue(w),reservedConstruction=w.ledger.balances[CONSTRUCTION_ESCROW]??0;
+ return {plots,firms,cash,construction,reservedConstruction,minorityBasis,rentIncome:w.rentIncome,propertyMaintenance:w.propertyMaintenance,businessCash,land,assets,stock,liabilities,profit,bookEquity:cash+businessCash+land+assets+stock+minorityBasis+construction+reservedConstruction-liabilities,employees:firms.reduce((v,b)=>v+b.staff.length,0)};
 }
 export function executePlayer(w      ,c              )       {
  const p=w.plots.find(p=>p.id===c.plot);if(!p)throw Error('Plot not found');

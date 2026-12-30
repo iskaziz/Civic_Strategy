@@ -5,7 +5,7 @@ export function pipelineValue(b         ){return b.inputValue+b.shipments.reduce
 export function pipelineUnits(b         ){return b.inputs+b.shipments.reduce((a,s)=>a+s.quantity,0)}
 export function finishedCost(b         ,n       ){const basis=n===b.stock?b.finance.inventoryValue:Math.floor(b.finance.inventoryValue*n/b.stock);b.stock-=n;b.finance.inventoryValue-=basis;b.finance.costOfSales+=basis;return basis}
 export function receiveMaterials(b         ,tick       ){
- const ready=b.shipments.filter(s=>s.arriveTick<=tick);for(const s of ready){b.inputs+=s.quantity;b.inputValue+=s.value}b.shipments=b.shipments.filter(s=>s.arriveTick>tick);
+ const ready=b.shipments.filter(s=>!s.trip&&s.arriveTick<=tick);for(const s of ready){b.inputs+=s.quantity;b.inputValue+=s.value}b.shipments=b.shipments.filter(s=>!!s.trip||s.arriveTick>tick);
 }
 export function manufacture(b         ,workers       ,yieldUnits       =RECIPE_YIELD[b.sector],rate       =b.sector==='supply'?8:b.sector==='food'?4:5,warehouse=200){
  if(!b.open||workers<1||b.retired)return 0;

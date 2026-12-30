@@ -44,6 +44,9 @@ export function parkSeat(w      ,citizen       ,plot       ){const d=w.advanced.
 /** Task-specific authored pose curves for the original procedural characters. */
 export function taskPose(task       ,phase       ,side       ){const p=phase+side*.55,s=Math.sin(p),c=Math.cos(p);
  switch(task){
+ case 'gather':return {shoulder:side===1?-.74+s*.64:-.34,elbow:side===1?-.55+c*.28:-.40};
+ case 'carry':return {shoulder:-.75,elbow:-1.1};
+ case 'unload':return {shoulder:-.9+s*.35,elbow:-.9+c*.2};
  case 'cook':return {shoulder:-.78+s*.30,elbow:-.94+c*.33};
  case 'serve':return {shoulder:-1.02+s*.12,elbow:-.75+c*.12};
  case 'stock':return {shoulder:-.98+s*.16,elbow:-1.15+c*.18};

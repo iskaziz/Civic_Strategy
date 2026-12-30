@@ -68,3 +68,38 @@
 .facade-options button{min-width:0;padding:5px 2px}.facade-options .selected-facade{background:#e1c78c;color:#244037;opacity:1}
 .rival-review{border-left:3px solid #d5b576;padding:5px 8px;background:#17382f;margin:6px 0;border-radius:4px}
 #district-context [data-act=person-track]{width:100%;margin:5px 0}
+
+/* Compact interactive strategic overview, independent of the game camera. */
+#minimap-frame{position:absolute;right:14px;bottom:14px;width:134px;height:134px;background:#203d36dc;border:1px solid #b8c7a6;border-radius:10px;padding:5px;box-shadow:0 5px 16px #18302b77;z-index:5}
+#district-minimap{width:100%;height:100%;display:block;border-radius:5px;cursor:crosshair;touch-action:none}
+#minimap-frame:focus-within{outline:2px solid #f6d583}
+.placing #minimap-frame{display:none}
+#camera-tools{max-width:320px}
+@media(max-width:1000px){#resourcebar .resource:nth-child(4){display:none}#minimap-frame{width:108px;height:108px}}
+@media(max-width:700px){#minimap-frame{right:8px;bottom:8px;width:80px;height:80px;display:none}.focus-mode #minimap-frame{display:block}#resourcebar .resource:nth-child(3){display:none}#camera-tools{max-width:260px}.map-help{display:none}}
+@media(max-height:600px){#minimap-frame{width:80px;height:80px}}
+/* Do not occlude the active selection inspector. */
+@media(min-width:1001px){#minimap-frame{right:272px}.focus-mode #minimap-frame{right:14px}}
+@media(min-width:701px) and (max-width:1000px){#minimap-frame{right:237px}.focus-mode #minimap-frame{right:14px}}
+/* Compact command and management areas: actions before secondary statistics. */
+.unit-command-grid{display:grid;gap:5px;margin-bottom:7px}
+.unit-command{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:4px;background:#193d374d;border:1px solid #74938855;border-radius:7px}
+.unit-command select{width:100%;min-width:0;appearance:auto;background:#20443d;color:#f4eddb;border:1px solid #789889;border-radius:4px;font-size:11px;padding:4px}
+.unit-command-grid button{width:100%;min-height:30px;text-align:left}
+.management-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.management-tabs button{padding:5px 2px;font-size:10px;min-height:34px;white-space:nowrap}
+@media(max-width:700px){.unit-command select{font-size:10px}.unit-command-grid button{font-size:10px;min-height:29px}.management-tabs button{font-size:9px}}
+.unit-command-grid button{display:flex;align-items:center;gap:5px}.unit-command-grid canvas{width:19px;height:18px;flex:none}
+.management-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px}.management-tabs canvas{width:24px;height:22px}
+
+/* Original civic studio finish: compact illustrated material and catalogue controls. */
+.material-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+.material-bin{min-width:0;display:grid;gap:3px;justify-items:center;border:1px solid #b8c8ac55;border-radius:7px;padding:6px 3px;background:#162f2b}
+.material-bin strong{text-transform:capitalize;font-size:11px}.material-bin>span:not(.mat-swatch){font-variant-numeric:tabular-nums;color:#f0d8a5;font-size:11px}.material-bin .bar{width:100%;height:4px}
+.mat-swatch{display:block;width:30px;height:18px;border-radius:3px;box-shadow:inset 0 1px 3px #fff5,0 2px 3px #0006;background:repeating-linear-gradient(35deg,#8e9894 0 5px,#acb0a2 5px 9px)}
+.timber .mat-swatch{background:repeating-linear-gradient(0deg,#8d5d37 0 3px,#be915e 3px 6px)}
+.fittings .mat-swatch{background:repeating-linear-gradient(125deg,#516d76 0 4px,#849da5 4px 8px)}
+.catalog-search{width:100%;margin:5px 0 7px;padding:7px 9px;border:1px solid #91aa9d88;border-radius:6px;background:#19352e;color:#fff5de}
+.catalog-item{background:radial-gradient(ellipse at 50% 35%,#c3ccb0,#879d82 43%,#39594b 85%);border-radius:9px;position:relative}
+.catalog-item strong{color:#fff8e5;text-shadow:0 1px 2px #152d20;line-height:1.15}.catalog-item:focus-visible,.catalog-item:hover:not(:disabled){outline:2px solid #f4d28d;outline-offset:-2px;filter:brightness(1.12)}
+.panel-head{background:linear-gradient(90deg,#213c35,#46675b);border-bottom:1px solid #b6b68b77}
