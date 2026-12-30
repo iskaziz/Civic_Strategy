@@ -15,13 +15,23 @@ export const RETREAT_ROSTER=[
  {id:'mansor',name:'Mejar Mansor',role:'Guest · Bilik Enas',model:'pfResident',shirt:0x6d7567},
  {id:'alayna',name:'Alayna',role:'Guest · Bilik Orkid',model:'pfOffice',shirt:0xc58cba}
 ]         ;
+export const RETREAT_PLAN={halfWidth:2.18,halfDepth:1.78,storey:1.56,gateX:-1.825,gateZ:5.65,gatePostSpacing:2.35,gatePostWidth:.37}         ;
+                                                                                                                                        
+export function retreatPortals(b              )                {
+ const s=retreatLayout(b),P=RETREAT_PLAN,portal=(id       ,x       ,z       ,elevation       ,axis        ,halfWidth       ,approach       ,clearance       )=>({id,...s.local(x,z),elevation,axis,halfWidth,approach,clearance});
+ return [portal('gate',P.gateX,P.gateZ,0,'z',(P.gatePostSpacing-P.gatePostWidth)/2,2.35,.95),portal('front',0,P.halfDepth,0,'z',.40,1.10,.34),portal('back',0,-P.halfDepth,0,'z',.40,1.10,.34),...[-1,1].flatMap(side=>[-1,1].map(row=>portal('room-'+side+'-'+row,side*.792,row*.88,P.storey,'x',.38,.90,.28)))];
+}
+/** Continuous threshold occupancy and approach, derived entirely from saved actor poses. */
+export function portalOpenness(portal              ,actors                                             ){
+ let result=0;for(const a of actors){if(Math.abs((a.elevation??0)-portal.elevation)>.50)continue;const dx=Math.abs(a.x-portal.x),dz=Math.abs(a.z-portal.z),normal=portal.axis==='x'?dx:dz,lateral=portal.axis==='x'?dz:dx;if(lateral>portal.halfWidth+.12)continue;if(normal<=portal.clearance)return 1;if(!a.moving)continue;const t=Math.max(0,Math.min(1,(portal.approach-normal)/(portal.approach-portal.clearance)));result=Math.max(result,t*t*(3-2*t))}return result;
+}
 export function retreatLayout(b              ){
  const x=b.maxx+15.8,z=b.maxz-3.8,local=(a       ,c       )             =>({x:x+a,z:z+c});
- const road=[local(-4.6,Math.max(17,64-z)),local(-4.5,13),local(-4.7,9.5),local(-3.8,6.7),local(-1.9,5.7),local(.1,4.9),local(1.1,3.6),local(.1,2.4)];
+ const road=[local(-4.6,Math.max(17,64-z)),local(-4.5,13),local(-4.7,9.5),local(RETREAT_PLAN.gateX,7.4),local(RETREAT_PLAN.gateX,RETREAT_PLAN.gateZ),local(-1.55,4.85),local(1.1,4.7),local(1.1,2.6)];
  return {x,z,local,road,parking:road[6] ,shelter:road[3] ,entry:road[0] ,house:local(0,0),front:local(0,2.2),back:local(0,-2.2)}
 }
 export function retreatHeight(b              ,x       ,z       ,base       ){
- const s=retreatLayout(b),d=Math.hypot((x-s.x)/8.8,(z-s.z)/9.0),t=Math.max(0,Math.min(1,(1-d)/.53)),rise=t*t*(3-2*t);
+ const s=retreatLayout(b),d=Math.hypot(Math.max(0,Math.abs(x-s.x)-5.7)/3.9,Math.max(0,Math.abs(z-(s.z+.425))-5.8)/4.0),t=Math.max(0,1-d),rise=t*t*(3-2*t);
  return base*(1-rise)+3.75*rise
 }
 export function pointSegmentDistance(p             ,a             ,b             ){const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz)}
@@ -58,7 +68,7 @@ export function retreatPeople(b              ,globalClock       ,storm=false,off
   const path=[...(i===3?[{x:s.parking.x+.95,z:s.parking.z+.1},...guestHill]:smoothRoad(s.road)),front,door,hall,assigned],duration=length(path)/.26,elapsed=clock-cycle*4*86400-arrival;
   if(elapsed<0)return {...r,...pause(stop(s.parking,'Arrival expected',1)),visible:false};
   if(elapsed<duration)return {...r,...travel(path,elapsed,.26),task:'Walking up to check in',visible:true};
-  const upper=(x       ,z       )=>({...L(x,z),elevation:1.56}),stairBottom=L(-.53,.45),stairTop=upper(-.53,-1.13),upperHall=upper(0,-1.13),guestRoom=upper(i%2?1.05:-1.05,i<5?.90:-.90),roomDoor=upper(0,i<5?.90:-.90);
+  const upper=(x       ,z       )=>({...L(x,z),elevation:1.56}),stairBottom=L(-.53,.45),stairTop=upper(-.53,-1.13),upperHall=upper(0,-1.13),guestRoom=upper(i%2?1.05:-1.05,i<5?.88:-.88),roomDoor=upper(0,i<5?.88:-.88);
   const routine=[stop(assigned,'Relaxing in the sitting room',65,'idle'),stop(hall,'Checking the programme',22),stop(stairBottom,'Going upstairs',0),stop(stairTop,'Walking upstairs',0),stop(upperHall,'On the guest floor',0),stop(roomDoor,'Entering guest room',0),stop(guestRoom,'Resting in '+r.role.split(' · ')[1],70,'idle'),stop(roomDoor,'Leaving guest room',0),stop(upperHall,'Heading downstairs',0),stop(stairTop,'Heading downstairs',0),stop(stairBottom,'Back downstairs',0),stop(hall,'Returning to the lounge',0),stop(door,'Going outside',3),stop(front,'Enjoying the veranda',35),stop(L((i-4.5)*.65,3.3),'Enjoying the garden',60),stop(L(3.1,2.0),'Relaxing by the swing',44,'idle'),stop(L((i-4.5)*.65,3.3),'Strolling the garden',0),stop(front,'Returning indoors',8),stop(door,'Entering the house',3),stop(hall,'Returning to lounge',3)];
   const period=routine.reduce((n,s,i)=>n+s.duration+length([s.at,routine[(i+1)%routine.length] .at])/.26,0),departure=Math.ceil(stay/period)*period;
   if(elapsed>=duration+departure){const backTime=elapsed-duration-departure,reverse=[...path].reverse();return {...r,...travel(reverse,backTime,.26),task:'Checking out',visible:backTime<duration,departureClock:cycle*4*86400+arrival+departure+duration*2}}

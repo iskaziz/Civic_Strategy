@@ -82,7 +82,7 @@ function complete(w      ,c        ,r        ,s             ){const n=needsFor(w
  r.remaining=0;
 }
 export function advanceRoutines(w      ){const d=w.advanced.district,s=d?.routines;if(!d||!s)return;s.seconds++;pruneRoutines(w);
- const rank=new Map(Object.keys(d.queue).map((id,j)=>[id,j]));const ordered=[...w.citizens].sort((a,b)=>{const ai=rank.get(a.id)??-1,bi=rank.get(b.id)??-1;return ai<0&&bi<0?0:ai<0?-1:bi<0?1:ai-bi});
+ const rank=new Map(Object.keys(d.queue).map((id,j)=>[id,j]));const ordered=[...w.citizens].sort((a,b)=>{const ai=rank.get(a.id)??-1,bi=rank.get(b.id)??-1;return ai<0&&bi<0?(s.people[b.id]?.blocked??0)-(s.people[a.id]?.blocked??0):ai<0?-1:bi<0?1:ai-bi});
  for(const c of ordered){const ctx=context(w,c);if(!ctx)continue;const ground=d.interiors[ctx.p.id] ,door=districtDoorCell(ground.rotation);
   if(!s.people[c.id]&&Object.values(s.people).some(q=>q.plot===ctx.p.id&&floorOf(q)===0&&same(q.pos,door)))continue;
   const r=s.people[c.id]??={plot:ctx.p.id,role:ctx.role,pos:door,path:[],task:'idle',remaining:0,completed:0,productive:0,level:0,enteredAt:s.seconds};

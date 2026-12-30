@@ -11,3 +11,29 @@ export function characterMotion(mode       ,phase       ,side       ){
  }else if(mode==='sleep')f=[0,.05,-.09,-.15,0,0];else if(mode==='sit')f=[-1.15,1.25,-.12,-.45,0,.02];else f=[.018*Math.sin(phase*6),.045,-.06+.03*Math.sin(phase*4),-.14,0,.005*Math.sin(phase*3)];
  return {hip:f[0],knee:f[1],shoulder:f[2],elbow:f[3],lift:f[4],lean:f[5]};
 }
+
+// Authored additive joint poses for the licensed skeleton, in radians. These
+// are used alongside the imported locomotion clips, never instead of routing.
+                                                            
+export function activityPose(task       ,seconds       ,weight=1)          {
+ const phase=seconds*2*Math.PI,beat=Math.sin(phase*.65),slow=Math.sin(phase*.23),out          ={};
+ const joint=(key       ,x       ,y=0,z=0)=>{out[key]=[x*weight,y*weight,z*weight]};
+ const active=['cook','serve','work','stock','wash','eat','dress','gather','unload','carry','build'].includes(task);
+ if(!active&&task!=='sleep'&&task!=='sit')return out;
+ if(task==='sleep'){joint('Spine',-.06);joint('Head',.06);return out}
+ if(task==='sit'){joint('Spine',.07);joint('Head',-.06);return out}
+ const bend=task==='gather'||task==='unload'?.32:task==='build'?.19:task==='wash'||task==='cook'?.14:task==='stock'?-.06:.07;
+ joint('Spine',bend+beat*.035,slow*.04);joint('Spine1',bend*.4,task==='cook'?beat*.09:slow*.035);
+ joint('Head',task==='stock'?-.14:task==='eat'?-.05:.13,slow*.09);
+ for(const [side,sign] of [['Left',-1],['Right',1]]         ){
+  const lift=task==='stock'?.42:task==='carry'?.28:task==='build'?.38+.23*beat:task==='eat'?.36:task==='gather'?.26:task==='wash'?.19:.22;
+  joint(side+'Shoulder',-lift*.18,0,sign*.04);
+  joint(side+'Arm',-lift,sign*.07,sign*.06);
+  joint(side+'ForeArm',-.45-(task==='cook'||task==='wash'?.15*beat:task==='eat'?.3:0));
+  joint(side+'UpLeg',-bend*.32);joint(side+'Leg',bend*.48);joint(side+'Foot',-bend*.16);
+ }
+ return out
+}
+export function taskHandTargets(task       ,seconds       ){const t=seconds*2*Math.PI,beat=Math.sin(t*.65);const h=task==='gather'?.18:task==='stock'?.42:task==='cook'?.29:task==='wash'?.27:task==='eat'?.43:task==='build'?.36:.32,reach=task==='stock'?.24:task==='eat'?.10:task==='carry'?.20:.18;
+ return [[-.11+(task==='wash'?beat*.025:0),h-.022*beat,reach],[.11+(task==='cook'?beat*.034:0),h+(task==='build'?.12:.035)*beat,reach+.018*beat]]         
+}

@@ -24,3 +24,9 @@ export function laneCurve(path        ,progress       ,offset=.30){
  if(next&&f>.75){const t=(f-.75)/.25,s=t*t*(3-2*t);end.x+=(next.y-b.y-dy)*offset*.5*s;end.y-=(next.x-b.x-dx)*offset*.5*s}
  return {x:start.x+(end.x-start.x)*f,y:start.y+(end.y-start.y)*f}
 }
+/** Heading along the same interpolated driving lane; no instant 90-degree pivot. */
+export function laneHeading(path        ,progress       ,offset=.30){
+ if(path.length<2)return 0;
+ const delta=.045/Math.max(1,path.length-1),a=laneCurve(path,Math.max(0,progress-delta),offset),b=laneCurve(path,Math.min(1,progress+delta),offset);
+ return Math.atan2(a.x-b.x,a.y-b.y)
+}
