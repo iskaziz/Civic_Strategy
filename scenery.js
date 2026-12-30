@@ -1,4 +1,4 @@
-import {retreatHeight,retreatReserved,retreatLayout,pointSegmentDistance} from './samasihat.js';
+import {retreatHeight,retreatReserved,retreatLayout,pointSegmentDistance,smoothRoad} from './samasihat.js';
 import {onApproach} from './street-design.js';
                                                   
 /** Original landscape design: a meandering tributary and organic lake. Coordinates
@@ -8,7 +8,7 @@ export function sceneryLayout(bounds              ,seed       )             {ret
 export function riverCentre(s             ,z       ){return s.bounds.maxx+6.6+1.1*Math.sin((z-s.lake.z)*.26+.35)+.45*Math.sin((z-s.lake.z)*.55)}
 export function riverWidth(s             ,z       ){return 1.12+.23*Math.sin((z-s.lake.z)*.39+s.seed*.013)}
 export function waterDistance(s             ,x       ,z       ){const a=(x-s.lake.x)/s.lake.rx,b=(z-s.lake.z)/s.lake.rz,theta=Math.atan2(b,a),lake=(Math.hypot(a,b)-1-.065*Math.sin(theta*5+.4)-.035*Math.cos(theta*3))*Math.min(s.lake.rx,s.lake.rz);return Math.min(lake,Math.abs(x-riverCentre(s,z))-riverWidth(s,z))}
-export function scenicHeight(s             ,x       ,z       ,land       ){const d=waterDistance(s,x,z);if(d<0)return -.17-Math.min(.7,-d*.5);if(d<.65)return -.04+Math.min(.18,d*.28);return retreatHeight(s.bounds,x,z,land)}
+export function scenicHeight(s             ,x       ,z       ,land       ){const d=waterDistance(s,x,z);if(d<0)return -.17-Math.min(.7,-d*.5);if(d<.65)return -.04+Math.min(.18,d*.28);const hill=retreatHeight(s.bounds,x,z,land),trail=retreatServiceControls(s),p={x,z};let dist=Infinity;for(let i=1;i<trail.length;i++)dist=Math.min(dist,pointSegmentDistance(p,trail[i-1] ,trail[i] ));const drive=retreatLayout(s.bounds).road;let driveDistance=Infinity;for(let i=1;i<drive.length;i++)driveDistance=Math.min(driveDistance,pointSegmentDistance(p,drive[i-1] ,drive[i] ));const protect=Math.max(0,Math.min(1,(driveDistance-1.35)/1.5)),blend=Math.max(0,Math.min(1,(3.8-dist)/2.65))*protect;return hill*(1-blend*blend*(3-2*blend))}
 export function scenicPoint(x       ,z       ,turn       ,size=64){for(let i=0;i<(turn%4+4)%4;i++)[x,z]=[size-z,x];return {x,z}}
 export function scenicBounds(plots                      ,turn=0)              {const corners=plots.flatMap(p=>[scenicPoint(p.x,p.y,-turn),scenicPoint(p.x+4,p.y+4,-turn)]);return {minx:Math.min(...corners.map(p=>p.x)),minz:Math.min(...corners.map(p=>p.z)),maxx:Math.max(...corners.map(p=>p.x)),maxz:Math.max(...corners.map(p=>p.z))}}
 export function sceneryNoise(n       ){const x=Math.sin(n*127.1+311.7)*43758.5453123;return x-Math.floor(x)}
@@ -41,3 +41,9 @@ export function wildlifeRoutine(seconds       ,index       ,radius       ,storm=
  if(t<half)distance=t*pace;else if(t<half+feed){distance=arc/2;activity='browse'}else if(t<walk+feed)distance=arc/2+(t-half-feed)*pace;else{distance=arc;activity='rest'}
  return {phase:distance/radius+index*1.7,activity:storm&&activity!=='walk'?'rest':activity}
 }
+
+/** Shared bridge alignment and terrain corridor, from the town gate to the estate road. */
+export function retreatServiceControls(s             ){const trail=waterfrontTrail(s).map(p=>({x:p.x,z:p.y})),r=retreatLayout(s.bounds),far=trail.at(-1) ;return [...trail,{x:r.x-11.4,z:far.z},{x:r.x-11.4,z:r.z+15},{x:r.road[1] .x-2.5,z:r.road[1] .z-4},{...r.road[1] }]}
+export function retreatServiceAlignment(s             ){const p=retreatServiceControls(s);return [...p.slice(0,4),...smoothRoad(p.slice(3)).slice(1)]}
+/** Hill envelope over the buried world entry; road portal is at the open side only. */
+export function regionalTerrain(base       ,entry                    ,x       ,z       ){const dx=x-entry.x,dy=z-entry.y-.5,d=Math.hypot((dx+6.3)/8.8,dy/7.4),t=Math.max(0,1-d*d),hill=5.2*t*t;const face=Math.max(0,Math.min(1,(-dx+.1)/1.1));return Math.max(base,hill*face)}

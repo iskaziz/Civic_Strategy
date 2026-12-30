@@ -16,7 +16,7 @@ export function signalState(seconds       ,axis        )             {
 export function commissionedJunction(w      ,p      ){const n=w.advanced.district?.network;if(!n)return false;const keys=visibleRoadKeys(w);if(!keys.has(key(p)))return false;return [[1,0],[-1,0],[0,1],[0,-1]].filter(([x,y])=>{const a=p.x+x ,b=p.y+y ;return a>=0&&a<64&&b>=0&&b<64&&keys.has(key({x:a,y:b}))}).length>=3}
 export function signalAllows(w      ,p      ,from      ){return !commissionedJunction(w,p)||signalState(w.advanced.district?.routines?.seconds??0,p.x!==from.x?'x':'y')==='green'}
 /** Smooth the lane offset through a bend without moving the simulation route. */
-export function laneCurve(path        ,progress       ,offset=.30){
+export function laneCurve(path        ,progress       ,offset=.34){
  const u=Math.max(0,Math.min(path.length-1,progress*(path.length-1))),i=Math.min(path.length-2,Math.floor(u)),f=u-i;
  const a=path[i] ,b=path[i+1] ,prev=path[i-1],next=path[i+2],dx=b.x-a.x,dy=b.y-a.y;
  const start={x:a.x+.5+dy*offset,y:a.y+.5-dx*offset},end={x:b.x+.5+dy*offset,y:b.y+.5-dx*offset};
@@ -25,7 +25,7 @@ export function laneCurve(path        ,progress       ,offset=.30){
  return {x:start.x+(end.x-start.x)*f,y:start.y+(end.y-start.y)*f}
 }
 /** Heading along the same interpolated driving lane; no instant 90-degree pivot. */
-export function laneHeading(path        ,progress       ,offset=.30){
+export function laneHeading(path        ,progress       ,offset=.34){
  if(path.length<2)return 0;
  const delta=.045/Math.max(1,path.length-1),a=laneCurve(path,Math.max(0,progress-delta),offset),b=laneCurve(path,Math.min(1,progress+delta),offset);
  return Math.atan2(a.x-b.x,a.y-b.y)

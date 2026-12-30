@@ -1,8 +1,12 @@
                                            
 export const ROAD_WIDTH=1.42;
-export const LANE_OFFSET=.30;
-export const WALK_OFFSET=.81;
-export const PAVEMENT_WIDTH=.22;
+export const LANE_OFFSET=.34;
+export const WALK_OFFSET=.94;
+export const PAVEMENT_WIDTH=.42;
+/** Six logical room cells remain unchanged; world-facing footprint leaves a sidewalk setback. */
+export const LOT_MARGIN=.70;
+export const LOT_SPAN=4-2*LOT_MARGIN;
+export const LOT_CELL=LOT_SPAN/6;
 export function parkingPoint(p     ,slot=0)      {
  const angle=p.door.y>=p.y+4?0:p.door.x>=p.x+4?Math.PI/2:p.door.y<p.y?Math.PI:3*Math.PI/2,local=slot===0?-.92:.92;
  return {x:p.x+2+local*Math.cos(angle)+1.87*Math.sin(angle),y:p.y+2-local*Math.sin(angle)+1.87*Math.cos(angle)};

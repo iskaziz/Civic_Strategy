@@ -177,3 +177,11 @@
 #samasihat-locator{z-index:12;top:14px;right:250px}
 .focus-mode #samasihat-locator{right:16px;top:15px}
 @media(max-width:700px){#samasihat-locator,.focus-mode #samasihat-locator{right:7px;top:53px;z-index:12}}
+
+/* 0.158: unobtrusive, titleless situational HUD; game actions remain in the dock. */
+.district-top{height:46px;min-height:46px;flex-wrap:nowrap;gap:8px;padding:4px 12px;border-bottom:1px solid #819e84;box-shadow:0 2px 8px #182f2840}
+#resourcebar{gap:14px;min-width:0;flex:1;justify-content:flex-start;order:0}
+.resource{padding-left:8px}.resource small{font-size:9px;line-height:1.05;letter-spacing:.35px}.resource b{font-size:15px;line-height:1.23}
+.time-controls{order:1;margin-left:auto;gap:4px}.time-controls span{font-size:11px;margin:0 2px 0 0}.time-controls button{min-height:32px;padding:4px 8px}
+@media(max-width:700px){.district-top{height:42px;min-height:42px;gap:5px;padding:3px 6px;justify-content:space-between}#resourcebar{width:auto;flex:1;order:0;gap:6px;justify-content:flex-start;min-width:0}.resource{padding-left:4px}.resource small{font-size:7px;letter-spacing:0}.resource b{font-size:12px}#resourcebar .resource:nth-child(n+4){display:none}.time-controls{flex:0 0 auto;order:1;gap:3px}.time-controls span{font-size:9px;max-width:93px;white-space:nowrap}.time-controls button{min-width:28px;min-height:30px;font-size:11px;padding:3px 5px}#day-time{display:none}#camera-tools{max-width:calc(100% - 14px)}#camera-tools button{min-width:36px;min-height:35px}#map-caption{padding:5px 7px}#live-summary{display:none}#map-caption #sky-status{font-size:9px}}
+@media(max-width:360px){#resourcebar .resource:nth-child(3){display:none}}
