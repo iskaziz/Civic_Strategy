@@ -37,7 +37,7 @@ const productive=(t            )=>['cook','serve','stock','work','wash'].include
 export function pedestrianFine(w      ,c        ){const d=w.advanced.district;return !!d?.routines&&d.traffic?.cars[c.id]?.state!=='moving'&&!(d.rides?.[c.id]&&d.rides[c.id] .arrive===undefined)}
 function context(w      ,c        ){const d=w.advanced.district ,p=w.plots.find(p=>p.id===(c.activity==='home'?w.households.find(h=>h.id===c.household)?.home:c.target));if(!p||c.path.length||!same(c.position,p.door)||!d.interiors[p.id]||d.projects[p.id])return;const b=w.businesses.find(b=>b.plot===p.id&&!b.retired);
  if(c.activity==='work'&&b?.open&&b.staff.includes(c.id))return {p,b,role:'staff'         };
- if(c.activity==='shop'&&b?.open&&b.stock>0&&d.manual.includes(b.id)&&d.queue[c.id]?.firm===b.id)return {p,b,role:'customer'         };
+ if(c.activity==='shop'&&b?.open&&b.stock>0&&(d.manual.includes(b.id)||!!d.streetLife)&&d.queue[c.id]?.firm===b.id)return {p,b,role:'customer'         };
  if(c.activity==='home'&&p.kind==='housing'&&w.households.some(h=>h.id===c.household&&h.home===p.id))return {p,b,role:'resident'         };
 }
 function validCell(i             ,p      ){return includesRoomCell(i,p.x,p.y)&&!i.items.some(q=>same(p,q))}
