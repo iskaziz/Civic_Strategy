@@ -16,7 +16,7 @@ export function streetSegments(plots       ){
  }
  return [...segments.values()];
 }
-export function polyforkCharacter(role       ,n       ,age=30){if(age<13)return 'pfChild';if(age<18)return 'pfStudent';if(role==='Builder')return 'pfBuilder';if(role==='Gatherer'||role==='Technician')return 'pfTechnician';if(role==='Hospitality')return 'pfBarista';if(role==='Shop assistant')return 'pfShopkeeper';return ['pfResident','pfCustomer','pfCommuter','pfOffice','pfStudent'][n%5] }
+export function polyforkCharacter(role       ,n       ,age=30){if(age<13)return 'pfChild';if(age<18)return 'pfStudent';if(role==='Nurse')return 'pfNurse';if(role==='Teacher')return 'pfOffice';if(role==='Events staff')return 'pfCommuter';if(role==='Builder')return 'pfBuilder';if(role==='Gatherer'||role==='Technician')return 'pfTechnician';if(role==='Hospitality')return 'pfBarista';if(role==='Shop assistant')return 'pfShopkeeper';return ['pfResident','pfCustomer','pfCommuter','pfOffice','pfStudent'][n%5] }
 /** Original map coordinates preserve scenery orientation under camera turns.
  * Three arterial approaches connect the small neighbourhood to the wider map. */
 export function streetApproaches(bounds                                                  ){

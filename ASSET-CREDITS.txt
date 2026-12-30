@@ -50,3 +50,17 @@ pfOak by Polyfork (https://polyfork.dev/asset/broadleaf-oak-997c22), CC BY 4.0; 
 pfPine by Polyfork (https://polyfork.dev/asset/tall-pine-tree-ab4108), CC BY 4.0; scaled and integrated.
 
 pfHedge by Polyfork (https://polyfork.dev/asset/hedgerow-run-7ffc62), CC BY 4.0; scaled and integrated.
+
+Polyfork v0.153.0 — Lucas Martinic, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Scaled and placed; original mesh retained.
+pfFarmhouse — https://polyfork.dev/asset/farmhouse-0c3d8a
+pfGlasshouse — https://polyfork.dev/asset/timber-glasshouse-2b700a
+pfSwing — https://polyfork.dev/asset/backyard-swing-set-38637e
+pfSchool — https://polyfork.dev/asset/school-teaching-block-db1772
+pfHospital — https://polyfork.dev/asset/toy-town-hospital-81dd0c
+pfStadium — https://polyfork.dev/asset/players-tunnel-4a210b
+pfReception — https://polyfork.dev/asset/reception-desk-3d6913
+pfGrandstand — https://polyfork.dev/asset/grandstand-seating-run-fc9023
+pfNurse — https://polyfork.dev/asset/hospital-nurse-base
+pfTeacherDesk — https://polyfork.dev/asset/teacher-s-desk-381eeb
+
+Additional Polyfork building GLBs (CC BY 4.0): Street Diner, Supermarket, Hotel, Gabled Field Barn, Light Industrial Shed, Entertainment Building. Sources and SHA-256 hashes: assets/polyfork/manifest.json.

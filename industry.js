@@ -1,9 +1,10 @@
+import {depleteRecipe} from './business-specialty.js';
                                                
 import {transfer} from './ledger.js';
 export const RECIPE_YIELD={food:4,retail:2,supply:1}         ;
 export function pipelineValue(b         ){return b.inputValue+b.shipments.reduce((a,s)=>a+s.value,0)}
 export function pipelineUnits(b         ){return b.inputs+b.shipments.reduce((a,s)=>a+s.quantity,0)}
-export function finishedCost(b         ,n       ){const basis=n===b.stock?b.finance.inventoryValue:Math.floor(b.finance.inventoryValue*n/b.stock);b.stock-=n;b.finance.inventoryValue-=basis;b.finance.costOfSales+=basis;return basis}
+export function finishedCost(b         ,n       ){const basis=n===b.stock?b.finance.inventoryValue:Math.floor(b.finance.inventoryValue*n/b.stock);depleteRecipe(b,n);b.stock-=n;b.finance.inventoryValue-=basis;b.finance.costOfSales+=basis;return basis}
 export function receiveMaterials(b         ,tick       ){
  const ready=b.shipments.filter(s=>!s.trip&&s.arriveTick<=tick);for(const s of ready){b.inputs+=s.quantity;b.inputValue+=s.value}b.shipments=b.shipments.filter(s=>!!s.trip||s.arriveTick>tick);
 }

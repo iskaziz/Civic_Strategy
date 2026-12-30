@@ -1,3 +1,5 @@
+import {communityDestination} from './community.js';
+import {specialtyEligible,specialtyCapacity,specialtyOpen,specialtyService,scheduledVisit} from './business-specialty.js';
 import {advanceRetreatEconomy} from './retreat-trade.js';
 import {advanceResidential,residentialDaily} from './residential.js';
 import {advanceNetwork} from './starter-network.js';
@@ -122,7 +124,7 @@ export class Engine {
   }
  }
          shop(c        ,sector                )        {
-  const h=this.households.get(c.household) ,district=this.world.advanced.district;const options=this.world.businesses.filter(b=>(!district?.routines||!district.manual.includes(b.id)||b.id!==c.employer&&this.world.citizens.filter(q=>q.id!==c.id&&q.activity==='shop'&&q.target===b.plot).length<Math.min(12,b.staff.length*5+2))&&b.sector===sector&&b.open&&b.staff.length>0&&b.stock>0&&b.dailySales<b.staff.length*(sector==='food'?12:9)&&this.cash(h.account)>=b.price&&(sector==='food'||this.cash(h.account)-b.price>=h.rent*2));
+  const h=this.households.get(c.household) ,district=this.world.advanced.district;const options=this.world.businesses.filter(b=>(!district?.routines||!district.manual.includes(b.id)||b.id!==c.employer&&this.world.citizens.filter(q=>q.id!==c.id&&q.activity==='shop'&&q.target===b.plot).length<Math.min(12,b.specialty?Math.max(2,b.staff.length):b.staff.length*5+2))&&b.sector===sector&&!scheduledVisit(b)&&b.open&&b.staff.length>0&&b.stock>0&&b.dailySales<b.staff.length*(sector==='food'?12:9)&&this.cash(h.account)>=b.price&&(sector==='food'||this.cash(h.account)-b.price>=h.rent*2));
   let best                   ;let score=-Infinity;const priceSensitivity=marketProfile(this.world).priceSensitivity;
   for(const b of options){const p=this.plots.get(b.plot) ;const d=Math.abs(c.position.x-p.door.x)+Math.abs(c.position.y-p.door.y);const s=b.quality*0.4+(this.world.advanced.district?.frontage?.[b.plot]==='parking'?2:0)+campaignBoost(this.world,b)+(b.advertisingActive?Math.min(8,b.advertising/625):0)-b.price/100*c.priceSensitivity*priceSensitivity-d*(0.55+weatherDelay(this.world)*.12)+nextRandom(this.world)*12;if(s>score){best=b;score=s}}
   if(!best)return false;this.travel(c,this.plots.get(best.plot) ,'shop');return true;
@@ -134,9 +136,9 @@ export class Engine {
   if(c.activity!=='shop')return;
   const w=this.world;const b=w.businesses.find(b=>b.plot===c.target&&!b.retired);const h=this.households.get(c.household) ;
   if(b&&b.open&&b.stock>0&&!districtService(w,b,c.id))return;
-  if(b&&!b.retired&&b.open&&b.stock>0&&b.staff.length>0&&b.dailySales<b.staff.length*(b.sector==='food'?12:9)&&this.pay(h.account,b.account,b.price,'consumer '+b.sector)){
-   this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;productionSale(w,b,c);c.satisfaction=Math.min(100,c.satisfaction+1);
-   if(b.sector==='food'){c.meals++;c.ateToday=true;w.daily.foodSales++}else{c.retailToday=true;w.daily.retailSales++}
+  if(b&&!b.retired&&b.open&&b.stock>0&&b.staff.length>0&&b.dailySales<specialtyCapacity(b)&&this.pay(h.account,b.account,b.price,'consumer '+b.sector)){
+   this.consume(b,1);b.sales++;b.dailySales++;b.revenue+=b.price;specialtyService(w,b,c);productionSale(w,b,c);c.satisfaction=Math.min(100,c.satisfaction+1);
+   if(b.sector==='food'){c.meals++;c.ateToday=true;w.daily.foodSales++}else{c.retailToday=true;w.daily.retailSales++;if(scheduledVisit(b)){this.travel(c,this.home(c),'return');return}}
   }else if(b){b.lost++}
   const hour=w.tick%48;
   if(!c.ateToday&&hour<43&&this.shop(c,'food'))return;
@@ -187,11 +189,12 @@ export class Engine {
     if(t===14||t===46){if(w.advanced.district?.leisure)delete w.advanced.district.leisure[c.id]}
     if(t===14&&c.employer){const b=this.businesses.get(c.employer) ;this.travel(c,this.plots.get(b.plot) ,'commute')}
     if(c.activity==='work'&&t>=16&&(t<34||!!w.advanced.district?.routines&&t<46)&&(routineWork(w,c)??!workBreak(w,c)))c.worked++;
-    if(residentErrand(w,c)&&!w.advanced.district?.streetLife?.visits[c.id])this.shop(c,'food');
+    const specialTrip=c.activity==='shop'&&w.businesses.some(b=>b.plot===c.target&&scheduledVisit(b));if(!specialTrip&&residentErrand(w,c)&&!w.advanced.district?.streetLife?.visits[c.id])this.shop(c,'food');
     const eveningStaff=!!(w.advanced.district?.routines&&c.employer&&w.advanced.district.manual.includes(c.employer)&&this.businesses.get(c.employer)?.open&&c.activity==='work');
-    if(t===34&&!eveningStaff&&!(w.advanced.district&&(w.advanced.founding?.stage??0)>=1&&c.ateToday)){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
+    if(t===34&&!specialTrip&&!eveningStaff&&!(w.advanced.district&&(w.advanced.founding?.stage??0)>=1&&c.ateToday)){if(!this.shop(c,'food'))this.travel(c,this.home(c),'return')}
     if(t===40&&!eveningStaff&&!c.ateToday&&c.activity!=='shop'&&!leisurePark(w,c))this.shop(c,'food');
-    if(t===38){const park=choosePark(w,c);if(park){w.advanced.district .leisure??={};w.advanced.district .leisure[c.id]=park.id;this.travel(c,park,'idle')}}
+    if((t===16||t===18||t===22||t===25||t===28||t===34||t===36||t===40)&&(!c.employer||c.activity==='home')&&(c.activity==='home'||c.activity==='idle')&&!c.path.length){const h=this.households.get(c.household) ;const offers=w.businesses.filter(b=>specialtyEligible(w,b,c)&&this.cash(h.account)>=b.price&&w.citizens.filter(q=>q.target===b.plot&&q.activity==='shop').length<Math.max(1,b.staff.length));const b=offers.sort((a,b)=>Number(b.specialty==='school'&&t<30)-Number(a.specialty==='school'&&t<30)||a.price-b.price)[0];if(b)this.travel(c,this.plots.get(b.plot) ,'shop')}
+    if(t===38&&!specialTrip){const park=communityDestination(w,c)??choosePark(w,c);if(park){w.advanced.district .leisure??={};w.advanced.district .leisure[c.id]=park.id;this.travel(c,park,'idle')}}
     if(t===34&&!eveningStaff&&w.advanced.district&&(w.advanced.founding?.stage??0)>=1&&c.ateToday&&c.activity==='work')this.travel(c,this.home(c),'return');
     if(t===42&&leisurePark(w,c)){if(!c.path.length){const park=leisurePark(w,c) ;c.satisfaction=Math.min(100,c.satisfaction+Math.min(2,parkScore(w,park)));const d=w.advanced.district ;const needs=d.needs?.[c.id];if(needs)needs.lastPark={plot:park,tick:w.tick};d.parkWear??={};d.parkWear[park]=Math.min(12,(d.parkWear[park]??0)+1)}delete w.advanced.district .leisure [c.id];this.travel(c,this.home(c),'return')}
     if(eveningStaff&&t===42+(Number(c.id.slice(1))%4)){if(c.ateToday||!this.shop(c,'food'))this.travel(c,this.home(c),'return')}

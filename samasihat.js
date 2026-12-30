@@ -18,15 +18,15 @@ export const RETREAT_ROSTER=[
 export function retreatLayout(b              ){
  const x=b.maxx+15.8,z=b.maxz-3.8,local=(a       ,c       )             =>({x:x+a,z:z+c});
  const road=[local(-4.6,Math.max(17,64-z)),local(-4.5,13),local(-4.7,9.5),local(-3.8,6.7),local(-1.9,5.7),local(.1,4.9),local(1.1,3.6),local(.1,2.4)];
- return {x,z,local,road,parking:road[3] ,entry:road[0] ,house:local(0,0),front:local(0,2.2),back:local(0,-2.2)}
+ return {x,z,local,road,parking:road[6] ,shelter:road[3] ,entry:road[0] ,house:local(0,0),front:local(0,2.2),back:local(0,-2.2)}
 }
 export function retreatHeight(b              ,x       ,z       ,base       ){
- const s=retreatLayout(b),d=Math.hypot((x-s.x)/6.8,(z-s.z)/7.4),t=Math.max(0,Math.min(1,(1-d)/.66)),rise=t*t*(3-2*t);
+ const s=retreatLayout(b),d=Math.hypot((x-s.x)/8.8,(z-s.z)/9.0),t=Math.max(0,Math.min(1,(1-d)/.53)),rise=t*t*(3-2*t);
  return base*(1-rise)+3.75*rise
 }
 export function pointSegmentDistance(p             ,a             ,b             ){const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz)}
 export function retreatReserved(b              ,x       ,z       ,pad=0){
- const s=retreatLayout(b);return Math.hypot((x-s.x)/5.6,(z-s.z)/5.8)<1+pad/5.6||s.road.slice(1).some((p,i)=>pointSegmentDistance({x,z},s.road[i] ,p)<.95+pad)
+ const s=retreatLayout(b);return (Math.abs(x-s.x)<5.8+pad&&Math.abs(z-s.z)<6.2+pad)||s.road.slice(1).some((p,i)=>pointSegmentDistance({x,z},s.road[i] ,p)<.95+pad)
 }
 export function retreatPlotReserved(w      ,p     ){const n=w.advanced.district?.network;if(!n)return false;return retreatReserved(retreatBounds(w,{minx:0,minz:0,maxx:0,maxz:0}),p.x+p.w/2,p.y+p.h/2,Math.hypot(p.w,p.h)/2)}
 /** Curved road geometry, sampled once, used by mesh and walking routes. */
@@ -45,30 +45,30 @@ function schedule(stops       ,clock       ,speed=.29){const segments=stops.flat
  * Guests walk up from the shelter once, keep a three-day reservation, and leave along the same route.
  * Stops are deliberately separated and interior exits use the central hall. */
 export function retreatPeople(b              ,globalClock       ,storm=false,offsets                      ={}){
- const s=retreatLayout(b),L=s.local,hill=smoothRoad(s.road.slice(3)),door=L(0,1.55),hall=L(0,0),back=L(0,-1.6),front=L(0,2.2);
+ const s=retreatLayout(b),L=s.local,hill=smoothRoad(s.road.slice(3)),guestHill=smoothRoad(s.road.slice(6)),door=L(0,1.55),hall=L(0,0),back=L(0,-1.6),front=L(0,2.2);
  const stop=(at             ,task       ,duration       ,animation='idle')     =>({at,task,duration,animation});
  const hosts         =[
- [stop(front,'Welcoming guests',30),stop(door,'Checking the entrance',14,'interact-right'),stop(hall,'Checking the guest list',35),stop(back,'Checking rear porch lighting',22,'interact-right'),stop(L(0,-2.45),'Checking the porch',28),stop(L(0,-3.1),'Checking the garden',24),stop(L(1.3,-3.1),'Maintaining the vegetable beds',38,'interact-right'),stop(L(0,-3.1),'Returning to the house',2),stop(back,'Returning indoors',3),stop(hall,'Checking bookings',30),stop(door,'Heading outside',2)],
+ [stop(front,'Welcoming guests',30),stop(door,'Checking the entrance',14,'interact-right'),stop(hall,'Checking the guest list',35),stop(back,'Checking rear porch lighting',22,'interact-right'),stop(L(0,-2.45),'Checking the porch',28),stop(L(0,-3.1),'Checking the garden',24),stop(L(1.3,-3.1),'Maintaining the vegetable beds',38,'interact-right'),stop(L(3.4,-2.45),'Tending the greenhouse',65,'interact-right'),stop(L(1.3,-3.1),'Returning from greenhouse',2),stop(L(0,-3.1),'Returning to the house',2),stop(back,'Returning indoors',3),stop(hall,'Checking bookings',30),stop(L(.72,1.22),'Taking a seated break',38,'idle'),stop(hall,'Checking the guest list',2),stop(door,'Heading outside',2)],
  [stop(L(-1.15,.15),'Preparing meals',55,'interact-right'),stop(hall,'Checking reservations',32),stop(door,'Greeting guests',15),stop(front,'Welcoming guests',18),stop(L(-2.4,2.4),storm?'Checking the sheltered porch':'Leading wellness practice',65,'interact-right'),stop(front,'Returning to the house',5),stop(door,'Returning indoors',2),stop(hall,'Checking the sitting room',2)],
- [stop(L(-.8,-.85),'Housekeeping',36,'interact-right'),stop(hall,'Checking the sitting room',22,'interact-right'),stop(L(1.15,.35),'Arranging cushions',30,'interact-right'),stop(hall,'Taking a break',18),stop(door,'Checking the entrance',16),stop(front,'Tidying the porch',25,'interact-right'),...hill.slice().reverse().filter((_,i)=>i%4===0).map(q=>stop(q,'Heading to the shelter',0)),stop(s.parking,'Staff break',50),...hill.filter((_,i)=>i%4===0).map(q=>stop(q,'Walking uphill',0)),stop(front,'Returning to the porch',0),stop(door,'Returning inside',2),stop(hall,'Checking the kitchen',2)]
+ [stop(L(-.8,-.85),'Housekeeping',36,'interact-right'),stop(hall,'Checking the sitting room',22,'interact-right'),stop(L(1.15,.35),'Arranging cushions',30,'interact-right'),stop(hall,'Taking a break',18),stop(door,'Checking the entrance',16),stop(front,'Tidying the porch',25,'interact-right'),...hill.slice().reverse().filter((_,i)=>i%4===0).map(q=>stop(q,'Heading to the shelter',0)),stop(s.shelter,'Staff break',50),...hill.filter((_,i)=>i%4===0).map(q=>stop(q,'Walking uphill',0)),stop(front,'Returning to the porch',0),stop(door,'Returning inside',2),stop(hall,'Checking the kitchen',2)]
  ];
  const people=RETREAT_ROSTER.map((r,i)=>{const clock=globalClock-(offsets[r.id]??0);
   if(i<3){const p=schedule(hosts[i] ,clock+i*43);return {...r,...p,visible:true}}
-  const arrival=65+(i-3)*55,stay=3*86400,assigned= [L(1.1,1),L(1.15,-.55),L(-1.15,-.65),L(.75,1.0)][i-3] ;
-  const path=[...(i===3?[{x:s.parking.x-.72,z:s.parking.z+.1},...hill]:smoothRoad(s.road)),front,door,hall,assigned],duration=length(path)/.26,elapsed=clock-arrival;
+  const arrival=65+(i-3)*55,stay=3*86400,cycle=Math.max(0,Math.floor(clock/(4*86400))),assigned= [L(1.1,1),L(1.15,-.55),L(-1.15,-.65),L(.75,1.0)][i-3] ;
+  const path=[...(i===3?[{x:s.parking.x+.95,z:s.parking.z+.1},...guestHill]:smoothRoad(s.road)),front,door,hall,assigned],duration=length(path)/.26,elapsed=clock-cycle*4*86400-arrival;
   if(elapsed<0)return {...r,...pause(stop(s.parking,'Arrival expected',1)),visible:false};
   if(elapsed<duration)return {...r,...travel(path,elapsed,.26),task:'Walking up to check in',visible:true};
   const upper=(x       ,z       )=>({...L(x,z),elevation:1.56}),stairBottom=L(-.53,.45),stairTop=upper(-.53,-1.13),upperHall=upper(0,-1.13),guestRoom=upper(i%2?1.05:-1.05,i<5?.90:-.90),roomDoor=upper(0,i<5?.90:-.90);
-  const routine=[stop(assigned,'Relaxing in the sitting room',65,'idle'),stop(hall,'Checking the programme',22),stop(stairBottom,'Going upstairs',0),stop(stairTop,'Walking upstairs',0),stop(upperHall,'On the guest floor',0),stop(roomDoor,'Entering guest room',0),stop(guestRoom,'Resting in '+r.role.split(' · ')[1],70,'idle'),stop(roomDoor,'Leaving guest room',0),stop(upperHall,'Heading downstairs',0),stop(stairTop,'Heading downstairs',0),stop(stairBottom,'Back downstairs',0),stop(hall,'Returning to the lounge',0),stop(door,'Going outside',3),stop(front,'Enjoying the veranda',35),stop(L((i-4.5)*.65,3.3),'Enjoying the garden',60),stop(front,'Returning indoors',8),stop(door,'Entering the house',3),stop(hall,'Returning to lounge',3)];
+  const routine=[stop(assigned,'Relaxing in the sitting room',65,'idle'),stop(hall,'Checking the programme',22),stop(stairBottom,'Going upstairs',0),stop(stairTop,'Walking upstairs',0),stop(upperHall,'On the guest floor',0),stop(roomDoor,'Entering guest room',0),stop(guestRoom,'Resting in '+r.role.split(' · ')[1],70,'idle'),stop(roomDoor,'Leaving guest room',0),stop(upperHall,'Heading downstairs',0),stop(stairTop,'Heading downstairs',0),stop(stairBottom,'Back downstairs',0),stop(hall,'Returning to the lounge',0),stop(door,'Going outside',3),stop(front,'Enjoying the veranda',35),stop(L((i-4.5)*.65,3.3),'Enjoying the garden',60),stop(L(3.1,2.0),'Relaxing by the swing',44,'idle'),stop(L((i-4.5)*.65,3.3),'Strolling the garden',0),stop(front,'Returning indoors',8),stop(door,'Entering the house',3),stop(hall,'Returning to lounge',3)];
   const period=routine.reduce((n,s,i)=>n+s.duration+length([s.at,routine[(i+1)%routine.length] .at])/.26,0),departure=Math.ceil(stay/period)*period;
-  if(elapsed>=duration+departure){const backTime=elapsed-duration-departure,reverse=[...path].reverse();return {...r,...travel(reverse,backTime,.26),task:'Checking out',visible:backTime<duration,departureClock:arrival+departure+duration*2}}
+  if(elapsed>=duration+departure){const backTime=elapsed-duration-departure,reverse=[...path].reverse();return {...r,...travel(reverse,backTime,.26),task:'Checking out',visible:backTime<duration,departureClock:cycle*4*86400+arrival+departure+duration*2}}
   return {...r,...schedule(routine,elapsed-duration,.26),visible:true}
  });
  return people
 }
 
 export function retreatCar(b              ,clock       ){
- const l=retreatLayout(b),road=smoothRoad(l.road.slice(0,4)),end=l.parking,path=[...road,{x:end.x-.95,z:end.z+.1}],duration=length(path)/.70,started=4,elapsed=clock-started;
+ const l=retreatLayout(b),road=smoothRoad(l.road.slice(0,7)),end=l.parking,path=[...road,{x:end.x+.95,z:end.z+.1}],duration=length(path)/.70,started=4,elapsed=clock% (4*86400)-started;
  if(elapsed<0)return {visible:false,...followPath(path,0),moving:false};
  if(elapsed<duration)return {visible:true,...followPath(path,elapsed*.70),moving:true};
  const guest=retreatPeople(b,clock).find(p=>p.id==='saladin');const departure=guest&&'departureClock' in guest?guest.departureClock:undefined;

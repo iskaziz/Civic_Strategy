@@ -1,9 +1,10 @@
                                             
+import {visibleRoadKeys} from './starter-network.js';
 import {key,point} from './navigation.js';
 /** Topology is computed from commissioned road cells only, not ornamental roads. */
 export function streetNodes(w      ){
  const n=w.advanced.district?.network;if(!n)return [];
- const keys=new Set([...n.approach,...n.built]);
+ const keys=visibleRoadKeys(w);
  return [...keys].map(k=>{const p=point(k),directions=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(d=>{const x=p.x+d.x,y=p.y+d.y;return x>=0&&x<64&&y>=0&&y<64&&keys.has(key({x,y}))});return {p,directions,junction:directions.length>=3,bend:directions.length===2&&directions[0] .x!==-directions[1] .x,terminal:directions.length===1}});
 }
                                               
@@ -12,7 +13,7 @@ export function signalState(seconds       ,axis        )             {
  const phase=((seconds+(axis==='y'?12:0))%24+24)%24;
  return phase<8?'green':phase<10?'amber':'red';
 }
-export function commissionedJunction(w      ,p      ){const n=w.advanced.district?.network;if(!n)return false;const keys=new Set([...n.approach,...n.built]);if(!keys.has(key(p)))return false;return [[1,0],[-1,0],[0,1],[0,-1]].filter(([x,y])=>{const a=p.x+x ,b=p.y+y ;return a>=0&&a<64&&b>=0&&b<64&&keys.has(key({x:a,y:b}))}).length>=3}
+export function commissionedJunction(w      ,p      ){const n=w.advanced.district?.network;if(!n)return false;const keys=visibleRoadKeys(w);if(!keys.has(key(p)))return false;return [[1,0],[-1,0],[0,1],[0,-1]].filter(([x,y])=>{const a=p.x+x ,b=p.y+y ;return a>=0&&a<64&&b>=0&&b<64&&keys.has(key({x:a,y:b}))}).length>=3}
 export function signalAllows(w      ,p      ,from      ){return !commissionedJunction(w,p)||signalState(w.advanced.district?.routines?.seconds??0,p.x!==from.x?'x':'y')==='green'}
 /** Smooth the lane offset through a bend without moving the simulation route. */
 export function laneCurve(path        ,progress       ,offset=.30){
