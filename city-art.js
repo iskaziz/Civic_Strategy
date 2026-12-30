@@ -1,3 +1,4 @@
+import {retreatBounds} from './samasihat.js';
 import {networkEdges,networkVisible} from './starter-network.js';
 import {waterfrontPose} from './waterfront.js';
 import {waterfrontTrail} from './scenery.js';
@@ -198,7 +199,7 @@ function districtLandscape(c      ,show       ,fringe       ,w      ,turn=0){
  const surface=document.createElement('canvas');surface.width=Math.ceil(width*scale);surface.height=Math.ceil(height*scale);const g=surface.getContext('2d') ;g.setTransform(scale,0,0,scale,-left*scale,-top*scale);
  ground(g,lowX,lowY,highX-lowX,highY-lowY,'#83aa57');
  for(let j=0;j<1800;j++){const x=lowX+noise(j*17+2)*(highX-lowX),y=lowY+noise(j*29+3)*(highY-lowY);ground(g,x,y,.05+noise(j)*.35,.03+noise(j+3)*.13,['#64874d55','#b9c78370','#d1ce9560'][j%3] )}
- const land=sceneryLayout(scenicBounds(show,turn),w.seed),point=(x       ,z       )    =>{const p=scenicPoint(x,z,turn);return [p.x,p.z,0]};
+ const land=sceneryLayout(retreatBounds(w,scenicBounds(show,turn)),w.seed),point=(x       ,z       )    =>{const p=scenicPoint(x,z,turn);return [p.x,p.z,0]};
  for(const margin of [.45,0,-.3]){const ribbon      =[],other      =[];for(let i=0;i<=120;i++){const z=land.bounds.minz-24+i*(land.bounds.maxz-land.bounds.minz+48)/120,x=riverCentre(land,z),ww=riverWidth(land,z)+margin;ribbon.push(point(x-ww,z));other.push(point(x+ww,z))}shape(g,ribbon.concat(other.reverse()),margin>0?'#d9c58e':margin===0?'#4c9e91':'#3a8196');
  const lake      =[];for(let i=0;i<72;i++){const a=i*Math.PI/36,r=1+.065*Math.sin(a*5+.4)+.035*Math.cos(a*3);lake.push(point(land.lake.x+Math.cos(a)*(land.lake.rx*r+margin),land.lake.z+Math.sin(a)*(land.lake.rz*r+margin)))}shape(g,lake,margin>0?'#d9c58e':margin===0?'#58a8a0':'#398396')}
  for(let i=0;i<45;i++){const z=land.bounds.minz-12+i*.65,x=riverCentre(land,z)+(noise(i)-.5)*.95,p=scenicPoint(x,z,turn);const q=isoProject(p.x,p.z);g.strokeStyle='#a2d4c755';g.lineWidth=.022;g.beginPath();g.moveTo(q.x-.15,q.y);g.quadraticCurveTo(q.x,q.y-.036,q.x+.15,q.y);g.stroke()}

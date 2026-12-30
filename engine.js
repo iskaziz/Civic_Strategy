@@ -1,3 +1,4 @@
+import {advanceRetreatEconomy} from './retreat-trade.js';
 import {advanceResidential,residentialDaily} from './residential.js';
 import {advanceNetwork} from './starter-network.js';
 import {planWaterfront} from './waterfront.js';
@@ -172,7 +173,7 @@ export class Engine {
  const network=w.advanced.district?.network;const localWalk=(p      )=>!!network&&p.x>=network.bounds.left-1&&p.x<=network.bounds.right+1&&p.y>=network.bounds.top-1&&p.y<=network.bounds.bottom+1;
  for(const c of w.citizens)if(c.path.length&&localWalk(c.position)&&pedestrianFine(w,c)&&!crew.has(c.id)&&!unitOrders(w)[c.id]){const slot=walkKey(c.position,c.path[0] );walkers.set(slot,(walkers.get(slot)??0)+1)}
  for(const c of w.citizens){if(crew.has(c.id)||unitOrders(w)[c.id])continue;if(stepRoutineExit(w,c)){if(!w.advanced.district?.routines?.people[c.id]&&c.path.length){const p=this.plots.get(c.target??'');if(p){transitBoard(w,c,p);trafficPlan(w,c,p)}}continue}if(!pedestrianFine(w,c))continue;this.streetActivity(c);if(!pedestrianFine(w,c))continue;if(c.path.length&&(!w.advanced.district?.streetLife||(streetClock(w)+Number(c.id.slice(1)))%3===0)){const next=c.path[0] ,local=localWalk(next),slot=next.x+','+next.y+':'+(next.x-c.position.x)+','+(next.y-c.position.y),old=walkKey(c.position,next),target=c.path[1]?walkKey(next,c.path[1] ):slot;if(!local||!walkingSlots.has(slot)&&(!c.path[1]||!(walkers.get(target)??0))){if(localWalk(c.position))walkers.set(old,Math.max(0,(walkers.get(old)??0)-1));c.position=c.path.shift() ;if(local){walkingSlots.add(slot);if(c.path.length)walkers.set(target,(walkers.get(target)??0)+1)}}}if(!c.path.length&&['commute','shop','return'].includes(c.activity))this.arrive(c);if(!c.path.length&&c.activity==='idle')transitArrive(w,c)}
- advanceRoutines(w);developmentTick(w);advanceNetwork(w);if(advanceResidential(w))this.reindex();
+ advanceRoutines(w);developmentTick(w);advanceNetwork(w);advanceRetreatEconomy(w);if(advanceResidential(w))this.reindex();
  }}}
  step(count=1,activitySeconds=60){
   if(!Number.isSafeInteger(count)||count<0||count>48000)throw Error('Invalid step count');
@@ -228,6 +229,6 @@ export function auditWorld(w      )         {
   const flow=loanFlows.get(b.account)??{principal:0,interest:0};const accrued=b.finance.interestExpense-flow.interest;
   if(flow.principal<0||accrued<0||(b.retired?flow.principal+accrued>b.finance.writeoffs:flow.principal!==(b.loan?.principal??0)||accrued!==(b.loan?.interestDue??0)))errors.push('Loan subledger mismatch '+b.id)
  }
- const accounts=['external','player','city','landlord',...(w.advanced.district?.buildOrders!==undefined&&Object.hasOwn(w.ledger.balances,'construction:escrow')?['construction:escrow']:[]),...w.households.map(h=>h.account),...w.businesses.map(b=>b.account),...w.advanced.regional.ready?w.advanced.regional.cities.map(c=>c.id):[]];if(new Set(accounts).size!==accounts.length||accounts.length!==Object.keys(w.ledger.balances).length||accounts.some(a=>!Object.hasOwn(w.ledger.balances,a)))errors.push('Account ownership mismatch');
+ const accounts=['external','player','city','landlord',...(w.advanced.district?.retreatTrade?['samasihat:operating']:[]),...(w.advanced.district?.buildOrders!==undefined&&Object.hasOwn(w.ledger.balances,'construction:escrow')?['construction:escrow']:[]),...w.households.map(h=>h.account),...w.businesses.map(b=>b.account),...w.advanced.regional.ready?w.advanced.regional.cities.map(c=>c.id):[]];if(new Set(accounts).size!==accounts.length||accounts.length!==Object.keys(w.ledger.balances).length||accounts.some(a=>!Object.hasOwn(w.ledger.balances,a)))errors.push('Account ownership mismatch');
  return errors;
 }

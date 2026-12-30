@@ -165,3 +165,15 @@
 .demand-track{height:6px;background:#112e29;border-radius:8px;margin:7px 0 10px;overflow:hidden}.demand-track i{display:block;height:100%;background:linear-gradient(90deg,#b9a76b,#91ca82);border-radius:8px}
 .resident-list{display:grid;gap:4px;margin:5px 0}.resident-list>div{padding:6px 9px;border-radius:6px;background:#152f2990;border:1px solid #799b7d35}.resident-list b,.resident-list small{display:block}.resident-list b{font-size:11px}.resident-list small{font-size:10px;color:#b5c7b2}
 @media(min-width:701px){.focus-mode #map-caption{max-width:370px}#camera-tools{top:92px}#district-palette{top:136px}}
+#samasihat-locator{position:absolute;right:16px;top:285px;z-index:3;padding:7px 12px;background:#315e58e8;color:#f9e5b1;border-color:#b8c990;box-shadow:0 4px 12px #17352960;font-size:12px}
+.focus-mode #samasihat-locator{top:15px}
+#samasihat-panel{position:absolute;right:16px;top:64px;width:236px;z-index:5;max-height:calc(100% - 77px);overflow:auto}
+#samasihat-roof{width:100%;margin-bottom:8px}
+.retreat-person{display:grid;gap:2px;border-top:1px solid #71938955;padding:6px 1px;font-size:11px}.retreat-person b{color:#ffe5b0}.retreat-person small{font-size:10px;color:#a9c6b5}.retreat-person span{color:#e4ecd5}
+@media(max-width:700px){#samasihat-locator,.focus-mode #samasihat-locator{top:8px;right:7px;min-height:32px;padding:5px 8px;font-size:10px}#samasihat-panel{top:auto;right:7px;bottom:8px;width:174px;max-height:42%;font-size:11px}#samasihat-panel .panel-body{padding:6px}.retreat-person{padding:3px 1px}}
+.retreat-open #minimap-frame{display:none!important}
+@media(max-width:700px){#samasihat-locator,.focus-mode #samasihat-locator{top:53px;right:7px;z-index:8}}
+/* The retreat locator must stay actionable when a loaded settlement inspector is open. */
+#samasihat-locator{z-index:12;top:14px;right:250px}
+.focus-mode #samasihat-locator{right:16px;top:15px}
+@media(max-width:700px){#samasihat-locator,.focus-mode #samasihat-locator{right:7px;top:53px;z-index:12}}
