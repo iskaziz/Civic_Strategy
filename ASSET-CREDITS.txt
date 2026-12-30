@@ -1,4 +1,4 @@
-CIVIC LEDGER — STREETS & STORIES, v0.145.0
+CIVIC LEDGER — STREETS & STORIES, v0.147.0
 
 Kenney (https://kenney.nl): 42 CC0 1.0 GLB models from Nature Kit,
 Furniture Kit, Car Kit, Animated Characters Retro, Mini Characters and
@@ -6,9 +6,9 @@ City Kit (Suburban and Commercial). Sourced via the TGE Assets catalogue
 https://github.com/Hidencod/tge-assets
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Polyfork (https://polyfork.dev): eight free mesh files licensed under CC BY 4.0,
+Polyfork (https://polyfork.dev): fifteen free mesh files licensed under CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/ — modified in-game through scale,
-placement, rotation and animation. Original model links:
+placement, rotation, animation and garment/skin vertex-colour adaptation. Original model links:
 - https://polyfork.dev/asset/porch-front-cottage-620c29
 - https://polyfork.dev/asset/corner-shop-and-bakery-d71fb5
 - https://polyfork.dev/asset/weeping-willow-tree-86ff7e
@@ -17,6 +17,14 @@ placement, rotation and animation. Original model links:
 - https://polyfork.dev/asset/cafe-customer-ca7e8e
 - https://polyfork.dev/asset/construction-worker-c1ad8c
 - https://polyfork.dev/asset/suburban-resident-a9db9c
+
+- https://polyfork.dev/asset/barista-505240
+- https://polyfork.dev/asset/shopkeeper-be5547
+- https://polyfork.dev/asset/city-commuter-52a53f
+- https://polyfork.dev/asset/neighborhood-child-8cc5ac
+- https://polyfork.dev/asset/office-worker-d59909
+- https://polyfork.dev/asset/village-mechanic-508a0a
+- https://polyfork.dev/asset/student-in-a-hoodie-7c8223
 
 Three.js: MIT, see THREE-LICENSE.txt.
 All custom geometry, landscape shader, simulation and interface are Civic Ledger original work. Reference screenshots are art-direction benchmarks, not asset sources.

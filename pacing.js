@@ -13,3 +13,5 @@ export const BUILD_TIMING                                                       
 export function constructionETA(job                                                                ,tick       ){return Math.max(0,job.delivery-tick)+Math.ceil((job.required-job.progress)/Math.max(1,job.crew.length))}
 
 export function clockTextSeconds(tick       ){const sec=Math.max(0,Math.floor(tick*1800+1e-6));return clockText(tick)+':'+String(sec%60).padStart(2,'0')}
+/** Road coordinates index unit cells; rotate their centres, not their corners. */
+export function rotateRoadCell(p      ,quarter       ,size       )      {const q=rotateQuarter({x:p.x+.5,y:p.y+.5},quarter,size);return {x:q.x-.5,y:q.y-.5}}

@@ -1,3 +1,4 @@
+import {roadOverlapAllowed} from './settlement-design.js';
                                       
 import {PRODUCTS} from './civic.js';
 import {COMMODITIES} from './regions.js';
@@ -59,7 +60,7 @@ export function validateWorld(v        )                   {
  const roads=new Set(w.roads),plots=new Set(w.plots.map(p=>p.id));
  required(roads.size===w.roads.length,'duplicate roads');
  const occupied=new Set        ();
- for(const p of w.plots){for(let y=p.y;y<p.y+p.h;y++)for(let x=p.x;x<p.x+p.w;x++){const k=key({x,y});required(!occupied.has(k)&&!roads.has(k),'plot overlap');occupied.add(k)}}
+ for(const p of w.plots){for(let y=p.y;y<p.y+p.h;y++)for(let x=p.x;x<p.x+p.w;x++){const k=key({x,y});required(!occupied.has(k)&&(!roads.has(k)||roadOverlapAllowed(w,p,k)),'plot overlap');occupied.add(k)}}
  for(const c of w.citizens){let last=c.position;for(const n of c.path){required(Math.abs(last.x-n.x)+Math.abs(last.y-n.y)===1,'noncontiguous route');last=n}required(c.target===null||plots.has(c.target),'citizen target')}
  const live=w.businesses.filter(b=>!b.retired);
  required(w.liquidations===w.businesses.filter(b=>b.retired).length,'liquidation count');

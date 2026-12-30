@@ -116,3 +116,14 @@
 #placement-bar:has(.design-tools){flex-wrap:wrap;max-width:calc(100vw - 20px);width:fit-content}
 @media(max-width:700px){#placement-bar:has(.design-tools){bottom:8px;left:10px;right:10px;transform:none;max-width:calc(100vw - 20px);width:auto;gap:5px}.design-grid{grid-template-columns:repeat(6,23px)}.design-grid button{width:23px;height:23px}.design-tools small{font-size:10px}.focus-mode #district-dock{opacity:.94}.district-brand small{letter-spacing:.7px}.time-controls #day-time{display:none}}
 .asset-credits{font-size:11px;line-height:1.5;padding:7px 8px;border:1px solid #7b9d90;border-radius:7px;margin-bottom:8px}.asset-credits summary{cursor:pointer;color:#eed39c;font-weight:700}.asset-credits a{color:#d3ebe3}.asset-credits p{margin:6px 0}
+.survey-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0}.survey-grid button{min-width:0;min-height:30px;padding:2px;font-size:15px;background:#253e3b;color:#a9b8a8}.survey-grid button.survey-on{background:#b6d694;color:#284a36;border-color:#e0ffbf}.survey-grid button:focus-visible{outline:2px solid #ffe8a3}
+#district-app.surveying #district-palette,#district-app.surveying #district-goal{display:none}
+#district-app.surveying #district-context{width:min(290px,calc(100% - 20px))}
+#district-app.surveying #district-context .panel-body{max-height:55vh}
+#district-app.surveying .survey-grid button{min-height:35px}
+@media(max-width:700px){#district-app.surveying #district-context{width:min(270px,calc(100% - 20px));bottom:8px}}
+@media(max-width:700px){
+ #map-caption{max-width:calc(100% - 166px);padding-right:61px;min-width:150px}
+ #focus-toggle{position:absolute;left:auto;right:5px;top:5px;margin:0;font-size:9px;padding:4px}
+ #camera-tools{top:75px;max-width:calc(100% - 160px)}
+}
