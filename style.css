@@ -127,3 +127,41 @@
  #focus-toggle{position:absolute;left:auto;right:5px;top:5px;margin:0;font-size:9px;padding:4px}
  #camera-tools{top:75px;max-width:calc(100% - 160px)}
 }
+
+/* Mobile command drawer: one context at a time, with an unobstructed world by default. */
+#mobile-quick,.sheet-close{display:none}
+@media(max-width:700px){
+ #mobile-quick{position:absolute;right:7px;top:8px;z-index:8;display:flex;gap:4px}
+ #mobile-quick button,.sheet-close{background:#294c44e8;border:1px solid #98b5a4;color:#fff1ce;border-radius:9px;min-height:40px;padding:5px 9px;font-size:11px;font-weight:700}
+ #mobile-quick button[aria-pressed=true]{color:#203e33;background:#edc986}
+ #district-app #district-palette,#district-app #district-context,#district-app #district-goal{display:none}
+ #district-app.mobile-palette:not(.mobile-placing):not(.focus-mode) #district-palette,
+ #district-app.mobile-context:not(.mobile-placing):not(.focus-mode) #district-context,
+ #district-app.mobile-goal:not(.mobile-placing):not(.focus-mode) #district-goal,
+ #district-app.surveying:not(.mobile-placing) #district-context{display:block;position:absolute;left:7px;right:7px;bottom:7px;top:auto;width:auto;max-width:none;max-height:42dvh;z-index:10}
+ #district-app .panel-body{max-height:30dvh;overflow-y:auto;overscroll-behavior:contain}
+ .panel-head{display:flex;align-items:center;justify-content:space-between}
+ .sheet-close{display:block;min-height:32px;min-width:36px;padding:0;font-size:22px;line-height:1}
+ #map-caption{max-width:calc(100% - 175px);min-width:0;padding-right:6px}
+ #focus-toggle{position:static;margin:2px 0}
+ #camera-tools{display:none;top:81px;max-width:calc(100% - 14px)}
+ .mobile-camera #camera-tools{display:flex}
+ #camera-tools button{min-width:40px;min-height:40px}
+ #district-dock{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:3px}
+ #district-dock button{min-width:53px;flex:1 0 53px;min-height:54px}
+ #district-app.mobile-placing #minimap-frame{display:none}
+ #district-app #placement-bar:not([hidden]){z-index:12}
+ .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .catalog-item canvas{max-width:100%}
+}
+@media(min-width:701px){#camera-tools{top:78px}#district-palette{top:122px}}
+@media(max-width:700px){#district-dock button{padding:3px 3px}#district-dock button canvas{width:28px;height:25px}#map-caption{letter-spacing:.25px}#district-app.mobile-camera #camera-tools{top:90px}}
+@media(max-width:700px){#resourcebar .resource:nth-child(3){display:flex}#resourcebar .resource:nth-child(5),#resourcebar .resource:nth-child(6){display:none}}
+@media(max-width:700px){#map-caption{max-width:calc(100% - 184px)}}
+
+/* Residential inspector – concise visual demand and household summary */
+.residential-profile{margin:10px 0;padding:10px 9px;border:1px solid #759b844d;border-radius:8px;background:#193b33a8}
+.demand-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#d8e9c9}.demand-head b{color:#e9d3a1;font-size:15px}
+.demand-track{height:6px;background:#112e29;border-radius:8px;margin:7px 0 10px;overflow:hidden}.demand-track i{display:block;height:100%;background:linear-gradient(90deg,#b9a76b,#91ca82);border-radius:8px}
+.resident-list{display:grid;gap:4px;margin:5px 0}.resident-list>div{padding:6px 9px;border-radius:6px;background:#152f2990;border:1px solid #799b7d35}.resident-list b,.resident-list small{display:block}.resident-list b{font-size:11px}.resident-list small{font-size:10px;color:#b5c7b2}
+@media(min-width:701px){.focus-mode #map-caption{max-width:370px}#camera-tools{top:92px}#district-palette{top:136px}}

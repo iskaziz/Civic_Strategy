@@ -1,3 +1,4 @@
+import {roadVisitors} from './starter-network.js';
 import {busLeg} from './production.js';
                                                      
 import {route,key,roadSet} from './navigation.js';
@@ -15,7 +16,7 @@ export function executeTransport(w      ,c                 ){
  const s=w.advanced.transport??={levels:[0,0,0,0],spending:0};s.levels[c.district] ++;s.spending+=cost;
  return w.districts[c.district]+' road network upgraded to tier '+s.levels[c.district];
 }
-                                                                                                                                                                                                                                                       
+                                                                                                                                                                                                                                                                 
 const transportPaths=new WeakMap                           ();
 export function freightVehicles(w      ,visualTick=w.tick,activityFraction=1)                 {
  let cache=transportPaths.get(w);if(!cache){cache=new Map();transportPaths.set(w,cache)}
@@ -37,6 +38,6 @@ export function freightVehicles(w      ,visualTick=w.tick,activityFraction=1)   
  for(const [j,line] of (w.advanced.district?.lines??[]).entries()){const leg=busLeg(w,line,visualTick);if(!leg)continue;const i=leg.progress*(leg.path.length-1),a=leg.path[Math.floor(i)] ,b=leg.path[Math.min(leg.path.length-1,Math.ceil(i))] ,f=i-Math.floor(i);out.push({id:'scheduled:'+j,kind:'shuttle',from:leg.from,to:leg.to,quantity:Object.values(w.advanced.district?.rides??{}).filter(r=>r.scheduled&&r.from===leg.from&&r.to===leg.to&&r.depart===leg.depart).length,eta:leg.arrive,path:leg.path,progress:leg.progress,position:{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}})}
  for(const [id,o] of Object.entries(w.advanced.district?.operations??{}))if(o.maintenanceUntil!==undefined){const firm=firms.get(id);if(firm)vehicle('technician:'+id,'maintenance','external',id,1,o.maintenanceUntil-6,o.maintenanceUntil)}
  for(const t of Object.values(w.advanced.district?.flow?.returning??{})){const f=Math.max(0,Math.min(1,activityFraction)),prev=t.previousIndex??t.index,a=t.path[prev] ,z=t.path[t.index] ,index=prev+(t.index-prev)*f;out.push({id:t.id,kind:t.kind,from:t.from,to:t.to,quantity:0,eta:w.tick,path:t.path,position:{x:a.x+(z.x-a.x)*f,y:a.y+(z.y-a.y)*f},progress:index/Math.max(1,t.path.length-1),phase:t.parked?'parked':'returning'})}
- return out;
+ return [...out,...roadVisitors(w,activityFraction)];
 }
 export function freightColour(kind                       ){return kind==='maintenance'?'#b5e5a1':kind==='local'?'#f0ce76':kind==='import'?'#6de2eb':'#ec9be0'}

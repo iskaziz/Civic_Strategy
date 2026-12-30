@@ -7,6 +7,7 @@ export function foundingStage(w      ){return w.advanced.founding?.stage??4}
 export function foundingPermit(w      ,kind       ,sector        )        {
  if(!w.advanced.founding)return true;const s=foundingStage(w);
  if(kind==='scenario')return false;
+ if(w.advanced.district?.network&&['build-housing','place-housing'].includes(kind))return true;
  if(kind==='build'||kind==='place-business')return sector==='food'||sector==='retail'&&s>=1||sector==='supply'&&s>=2;
  if(['build-housing','place-housing','growth','policy','fund','withdraw','expand','renovate','acquire','dispose','borrow','repay','liquidate','promotion'].includes(kind))return s>=1;
  if(['specialise','warehouse','fleet','regional-policy','gateway','regional-trade','trade-order','cancel-order','road-upgrade','competition'].includes(kind))return s>=2;

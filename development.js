@@ -12,16 +12,17 @@ export function executeDevelopment(w      ,c                   ){
  if(d.level>=3||d.project)throw Error('Maximum development level or renovation already underway');
  const cost=renovationCost(p,d.level),completeTick=w.tick+(d.level===1?96:192);
  if(!transfer(w.ledger,w.tick,'player','external',cost,'renovation investment '+p.id))throw Error('Insufficient capital');
- state[p.id]={level:d.level,project:{cost,completeTick}};
- return 'Renovation scheduled · '+(d.level===1?2:4)+' days';
+ const clock=w.advanced.district?.routines?.seconds,activityEnd=p.kind==='housing'&&w.advanced.district?.network&&clock!==undefined?clock+(d.level===1?180:300):undefined;
+ state[p.id]={level:d.level,project:{cost,completeTick,...(activityEnd===undefined?{}:{activityEnd})}};
+ return 'Renovation scheduled · '+(activityEnd===undefined?(d.level===1?2:4)+' days':(activityEnd-clock )+' activity seconds');
 }
 export function developmentTick(w      ){
  if(!w.advanced.developments)return;
  for(const [id,d] of Object.entries(w.advanced.developments)){
-  if(!d.project||d.project.completeTick>w.tick)continue;
+  if(!d.project||d.project.completeTick>w.tick&&(d.project.activityEnd===undefined||d.project.activityEnd>(w.advanced.district?.routines?.seconds??0)))continue;
   const p=w.plots.find(p=>p.id===id) ;const cost=d.project.cost;
   d.level++;delete d.project;
-  if(p.kind==='housing')w.landBasis[p.id] +=cost;
+  if(p.kind==='housing'){w.landBasis[p.id] +=cost;const district=w.advanced.district;if(district?.interiors[p.id]&&district.network){district.upper??={};const rooms=district.upper[p.id]??=[];while(rooms.length<d.level-1)rooms.push({rotation:0,floor:'wood',zones:{},items:[]})}}
   else {const b=w.businesses.find(b=>b.plot===id&&!b.retired) ;b.finance.assetCost+=cost;b.quality=Math.min(100,b.quality+10);b.capacity=Math.min(12,b.capacity+1)}
   w.events.push({tick:w.tick,kind:'development',message:'Renovation completed: '+id+' · tier '+d.level});if(w.events.length>300)w.events.shift();
  }

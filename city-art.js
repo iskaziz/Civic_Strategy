@@ -1,3 +1,4 @@
+import {networkEdges,networkVisible} from './starter-network.js';
 import {waterfrontPose} from './waterfront.js';
 import {waterfrontTrail} from './scenery.js';
 import {localRoadEdges} from './settlement-design.js';
@@ -218,8 +219,8 @@ function districtLandscape(c      ,show       ,fringe       ,w      ,turn=0){
  }
  const scenic=sceneryProps(land,all,turn).map(p=>({...p,at:scenicPoint(p.x,p.z,turn)})).sort((a,b)=>a.at.x+a.at.z-b.at.x-b.at.z);
  for(const [j,p] of scenic.entries()){const x=p.at.x,y=p.at.z;if(p.id==='tree'||p.id==='oakDark'||p.id.startsWith('pine')||p.id==='pfWillow')tree(g,x,y,j,p.size*.67);else if(p.id==='boulder'||p.id==='riverStone')block(g,x,y,p.size*.48,p.size*.42,0,p.size*.35,'#90978a','#6e7d6f','#b9bba7');else if(p.id==='lily'){const q=isoProject(x,y);g.fillStyle='#47854f';g.beginPath();g.ellipse(q.x,q.y,.075,.04,0,0,Math.PI*2);g.fill()}else{const q=isoProject(x,y);g.fillStyle=p.id==='flowersYellow'?'#d7b553':p.id==='flowersPurple'?'#a47cb2':'#537f40';g.beginPath();g.ellipse(q.x,q.y,p.size*.23,p.size*.10,0,0,Math.PI*2);g.fill()}}
- if(w.advanced.district?.design?.roadsEdited){for(const {x,y,horizontal:h} of localRoadEdges(w,show)){ground(g,x-ROAD_WIDTH/2,y-ROAD_WIDTH/2,h?1+ROAD_WIDTH:ROAD_WIDTH,h?ROAD_WIDTH:1+ROAD_WIDTH,'#656e6b',.03)}}else for(const {x,y,horizontal:h} of streetSegments(show)){ground(g,x-ROAD_WIDTH/2,y-ROAD_WIDTH/2,h?5+ROAD_WIDTH:ROAD_WIDTH,h?ROAD_WIDTH:5+ROAD_WIDTH,'#656e6b',.03);for(let j=0;j<5;j++)ground(g,x+(h?j+.3:-.025),y+(h?-.025:j+.3),h?.44:.05,h?.05:.44,'#ded9b9',.036)}
- for(const seg of streetApproaches(land.bounds)){const a=scenicPoint(seg.x,seg.y,turn),b=scenicPoint(seg.x+(seg.horizontal?5:0),seg.y+(seg.horizontal?0:5),turn),h=Math.abs(a.x-b.x)>Math.abs(a.z-b.z);ground(g,Math.min(a.x,b.x)-(h?0:ROAD_WIDTH/2),Math.min(a.z,b.z)-(h?ROAD_WIDTH/2:0),h?5:ROAD_WIDTH,h?ROAD_WIDTH:5,'#656e6b',.03)}
+ if(w.advanced.district?.network||w.advanced.district?.design?.roadsEdited){for(const {x,y,horizontal:h} of (w.advanced.district?.network?networkEdges(w):localRoadEdges(w,show))){ground(g,x-ROAD_WIDTH/2,y-ROAD_WIDTH/2,h?1+ROAD_WIDTH:ROAD_WIDTH,h?ROAD_WIDTH:1+ROAD_WIDTH,'#656e6b',.03)}}else for(const {x,y,horizontal:h} of streetSegments(show)){ground(g,x-ROAD_WIDTH/2,y-ROAD_WIDTH/2,h?5+ROAD_WIDTH:ROAD_WIDTH,h?ROAD_WIDTH:5+ROAD_WIDTH,'#656e6b',.03);for(let j=0;j<5;j++)ground(g,x+(h?j+.3:-.025),y+(h?-.025:j+.3),h?.44:.05,h?.05:.44,'#ded9b9',.036)}
+ for(const seg of (w.advanced.district?.network?[]:streetApproaches(land.bounds))){const a=scenicPoint(seg.x,seg.y,turn),b=scenicPoint(seg.x+(seg.horizontal?5:0),seg.y+(seg.horizontal?0:5),turn),h=Math.abs(a.x-b.x)>Math.abs(a.z-b.z);ground(g,Math.min(a.x,b.x)-(h?0:ROAD_WIDTH/2),Math.min(a.z,b.z)-(h?ROAD_WIDTH/2:0),h?5:ROAD_WIDTH,h?ROAD_WIDTH:5,'#656e6b',.03)}
  const trail=waterfrontTrail(land);for(let j=1;j<trail.length;j++){const a=trail[j-1] ,b=trail[j] ,u=scenicPoint(a.x,a.y,turn),v=scenicPoint(b.x,b.y,turn),h=Math.abs(u.x-v.x)>Math.abs(u.z-v.z);ground(g,Math.min(u.x,v.x)-(h?0:.4),Math.min(u.z,v.z)-(h?.4:0),h?Math.abs(u.x-v.x):.8,h?.8:Math.abs(u.z-v.z),j===3?'#a67f55':'#c6b695',.13)}
  districtLandCache={key,surface,left,top,width,height};c.drawImage(surface,left,top,width,height);
 }
@@ -265,7 +266,7 @@ function paintDistrictInterior(c      ,p     ,i                                 
 
 }
 /** Thumbnail renders original building art rather than generic glyphs. */
-export function districtThumbnail(c      ,kind             ){const p     ={id:'P058',x:26,y:21,w:4,h:4,district:0,kind,owner:'player',door:{x:25,y:22}};const q=isoProject(28,23);c.setTransform(22,0,0,22,60-q.x*22,69-q.y*22);paintBuilding(c,p,1);c.setTransform(1,0,0,1,0,0)}
+export function districtThumbnail(c      ,kind             ){const p     ={id:kind==='housing'?'P060':'P058',x:26,y:21,w:4,h:4,district:0,kind,owner:'player',door:{x:25,y:22}};const q=isoProject(28,23);c.setTransform(22,0,0,22,60-q.x*22,69-q.y*22);paintBuilding(c,p,1);c.setTransform(1,0,0,1,0,0)}
 
 function paintDistrictFurniture(c      ,kind       ,x       ,y       ,rotation       ){const z=.08,wide=rotation%2===0;const B=(u       ,v       ,a       ,b       ,h       ,front       ,side       ,top       ,base=z)=>{if(wide)block(c,x+u,y+v,a,b,base,h,front,side,top);else block(c,x+v,y+u,b,a,base,h,front,side,top)};const wood='#b17c50',dark='#755b49',pale='#e1c29b';
  if(kind==='counter'){B(.02,.05,.47,.27,.26,wood,dark,pale);B(.02,.04,.48,.31,.055,'#c9b99d','#a4967a','#f1e7ce',.34);B(.30,.09,.10,.12,.09,'#415459','#293d40','#96b7b9',.40);B(.07,.08,.12,.09,.025,'#cbbc85','#87734c','#f1e6c1',.40)}

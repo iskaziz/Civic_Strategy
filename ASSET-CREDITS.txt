@@ -1,4 +1,4 @@
-CIVIC LEDGER — STREETS & STORIES, v0.147.0
+CIVIC LEDGER — STREETS & STORIES, v0.150.0
 
 Kenney (https://kenney.nl): 42 CC0 1.0 GLB models from Nature Kit,
 Furniture Kit, Car Kit, Animated Characters Retro, Mini Characters and
@@ -28,3 +28,25 @@ placement, rotation, animation and garment/skin vertex-colour adaptation. Origin
 
 Three.js: MIT, see THREE-LICENSE.txt.
 All custom geometry, landscape shader, simulation and interface are Civic Ledger original work. Reference screenshots are art-direction benchmarks, not asset sources.
+
+pfHatchback by Polyfork (https://polyfork.dev/asset/small-hatchback-car-7e8ab3), CC BY 4.0; scaled and integrated.
+
+pfDelivery by Polyfork (https://polyfork.dev/asset/box-delivery-truck-4b4d0a), CC BY 4.0; scaled and integrated.
+
+pfDeer by Polyfork (https://polyfork.dev/asset/deer-base), CC BY 4.0; scaled and integrated.
+
+pfDuck by Polyfork (https://polyfork.dev/asset/duck-base), CC BY 4.0; scaled and integrated.
+
+pfRabbit by Polyfork (https://polyfork.dev/asset/rabbit-base), CC BY 4.0; scaled and integrated.
+
+pfFox by Polyfork (https://polyfork.dev/asset/fox-base), CC BY 4.0; scaled and integrated.
+
+pfRanch by Polyfork (https://polyfork.dev/asset/single-storey-ranch-house-3880ea), CC BY 4.0; scaled and integrated.
+
+pfKeeper by Polyfork (https://polyfork.dev/asset/lighthouse-keeper-s-cottage-4f6d33), CC BY 4.0; scaled and integrated.
+
+pfOak by Polyfork (https://polyfork.dev/asset/broadleaf-oak-997c22), CC BY 4.0; scaled and integrated.
+
+pfPine by Polyfork (https://polyfork.dev/asset/tall-pine-tree-ab4108), CC BY 4.0; scaled and integrated.
+
+pfHedge by Polyfork (https://polyfork.dev/asset/hedgerow-run-7ffc62), CC BY 4.0; scaled and integrated.

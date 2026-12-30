@@ -22,3 +22,13 @@ export function sceneryProps(s             ,plots                      ,turn=0) 
  return props}
 /** Public trail: connects the outer street to the far bank across a pedestrian bridge. */
 export function waterfrontTrail(s             ){const z=s.bounds.maxz+1.7,x=riverCentre(s,z),a=s.bounds.maxx+.5;return [{x:a,y:s.bounds.maxz+.5},{x:a,y:z},{x:x-riverWidth(s,z)-.65,y:z},{x:x+riverWidth(s,z)+.65,y:z},{x:x+riverWidth(s,z)+1.55,y:z}]}
+/** Closed habitat tracks sampled against land, plot boundaries and solid scenery.
+ * They are regenerated only when the district geometry changes. */
+export function wildlifeHabitats(s             ,props             ,plots                      ,turn=0,blockedRoad                             =()=>false){
+ const out                                    =[];const b=s.bounds;
+ for(let i=0;i<250&&out.length<4;i++){
+  const x=b.minx-4+sceneryNoise(i*71+s.seed)*(b.maxx-b.minx+13),z=b.minz-5+sceneryNoise(i*87+s.seed)*(b.maxz-b.minz+12),radius=.65+sceneryNoise(i+19)*.65;
+  if(out.some(p=>Math.hypot(x-p.x,z-p.z)<3))continue;
+  if(Array.from({length:32},(_,k)=>{const a=k*Math.PI/16,u=x+radius*Math.cos(a),v=z+radius*Math.sin(a),q=scenicPoint(u,v,turn);return waterDistance(s,u,v)>.55&&!blockedRoad(q.x,q.z)&&!plots.some(p=>q.x>=p.x-1&&q.x<=p.x+5&&q.z>=p.y-1&&q.z<=p.y+5)&&!props.some(p=>p.size>.3&&Math.hypot(u-p.x,v-p.z)<Math.max(.32,p.size*.39)+.3)}).every(Boolean))out.push({x,z,radius});
+ }return out;
+}
