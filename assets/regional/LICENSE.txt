@@ -1,0 +1,1 @@
+Kenney Isometric Tiles Buildings and Isometric Tiles City. Assets by Kenney (https://kenney.nl), released under Creative Commons Zero 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/ . Retrieved as unaltered PNG sprites from GeorgeQLe/assets-2d-isometric, which lists the same author and CC0 license. See provenance.json for source URLs and SHA-256 hashes.
