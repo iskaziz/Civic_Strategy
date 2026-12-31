@@ -33,11 +33,12 @@ export function advanceResidential(w      )        {
  const candidates=w.plots.filter(p=>p.kind==='housing'&&p.owner==='player'&&d.active.includes(p.id)&&!d.projects[p.id]).map(p=>({p,...residentialOccupancy(w,p),profile:residentialProfile(w,p)})).filter(q=>q.households<q.capacity&&(airReady||clock%(q.households===0?90:q.profile.interval)===0)).sort((a,b)=>a.households/a.capacity-b.households/b.capacity||b.profile.desirability-a.profile.desirability||a.p.id.localeCompare(b.p.id));
  const roads=roadSet(w.roads);for(const {p,profile} of candidates){
  const path=route(roads,n.entry,p.door);if(!path.length)continue;
+ const size=airReady?2:profile.level>=3?4:profile.level===2?3:2;if(w.citizens.length+size>600)continue;
  const hId='H'+(Math.max(0,...w.households.map(h=>Number(h.id.slice(1))))+1),acct='wallet:'+hId;
  account(w.ledger,acct);transfer(w.ledger,w.tick,'external',acct,55000,'residential migrant savings');
  const party=airReady?airportParty(w):undefined;const members         =[],next=Math.max(0,...w.citizens.map(c=>Number(c.id.slice(1))))+1;
- for(let i=0;i<2;i++){const id='C'+(next+i);members.push(id);w.citizens.push({id,name:party?.people[i]?.name??given[(next+i*5)%given.length]+' '+surnames[next%surnames.length],household:hId,age:party?.people[i]?.age??25+i*6,skill:party?.people[i]?.skill??45+i*15,priceSensitivity:1,employer:null,position:{...n.entry},path:path.map(q=>({...q})),target:p.id,activity:'return',worked:0,satisfaction:70,meals:0,missed:0,ateToday:false,retailToday:false})}
- w.households.push({id:hId,home:p.id,members,account:acct,rent:profile.rent});w.advanced.migrants+=2;if(airReady)recordAirportAdmission(w,hId);w.events.push({tick:w.tick,kind:'housing',message:'New household travelling to '+p.id});if(w.events.length>300)w.events.shift();return true;
+ for(let i=0;i<size;i++){const id='C'+(next+i);members.push(id);w.citizens.push({id,name:party?.people[i]?.name??given[(next+i*5)%given.length]+' '+surnames[next%surnames.length],household:hId,age:party?.people[i]?.age??(i===2?8+next%7:i===3?65+next%12:32+i*5),skill:party?.people[i]?.skill??(i===2?15:i===3?75:45+i*15),priceSensitivity:1,employer:null,position:{...n.entry},path:path.map(q=>({...q})),target:p.id,activity:'return',worked:0,satisfaction:70,meals:0,missed:0,ateToday:false,retailToday:false})}
+ w.households.push({id:hId,home:p.id,members,account:acct,rent:profile.rent});w.advanced.migrants+=members.length;if(airReady)recordAirportAdmission(w,hId);w.events.push({tick:w.tick,kind:'housing',message:'New household travelling to '+p.id});if(w.events.length>300)w.events.shift();return true;
  }return false;
 }
 

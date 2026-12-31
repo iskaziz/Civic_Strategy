@@ -66,3 +66,5 @@ pfTeacherDesk — https://polyfork.dev/asset/teacher-s-desk-381eeb
 Additional Polyfork building GLBs (CC BY 4.0): Street Diner, Supermarket, Hotel, Gabled Field Barn, Light Industrial Shed, Entertainment Building. Sources and SHA-256 hashes: assets/polyfork/manifest.json.
 
 Polyfork – Campground & Lake (https://polyfork.dev/kit/campground-lake-ad32b0). Original individual GLBs and terrain, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Terrain and constituent mesh geometry retained; scaled and assembled into the game. Source URLs and hashes: assets/regional/manifest.json.
+
+Complete assembled Campground & Lake scene: Polyfork, CC BY 4.0; https://polyfork.dev/kit/campground-lake-ad32b0. Original vendor scene geometry retained; live dynamic actors replace posed figures and selected mobile props.

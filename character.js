@@ -40,3 +40,10 @@ export function activityPose(task       ,seconds       ,weight=1)          {
 export function taskHandTargets(task       ,seconds       ){const t=seconds*2*Math.PI,beat=Math.sin(t*.65);const h=task==='gather'?.18:task==='stock'?.42:task==='cook'?.29:task==='wash'?.27:task==='eat'?.43:task==='build'?.36:.32,reach=task==='stock'?.24:task==='eat'?.10:task==='carry'?.20:.18;
  return [[-.11+(task==='wash'?beat*.025:0),h-.022*beat,reach],[.11+(task==='cook'?beat*.034:0),h+(task==='build'?.12:.035)*beat,reach+.018*beat]]         
 }
+
+/** Blend every affected joint including those released by the previous activity. */
+export function blendJointPoses(a          ,b          ,f       )          {
+ const t=Math.max(0,Math.min(1,f)),q=t*t*(3-2*t),out          ={};
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k]??[0,0,0],y=b[k]??[0,0,0];out[k]=[x[0]*(1-q)+y[0]*q,x[1]*(1-q)+y[1]*q,x[2]*(1-q)+y[2]*q]}
+ return out;
+}

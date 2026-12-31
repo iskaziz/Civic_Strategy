@@ -1,4 +1,4 @@
-import {roundedRoad,CAMP_ROAD,CAMP_PARK,CAMP_SUPPLY,CAMP_ENTRY} from './camp-layout.js';
+import {roundedRoad,CAMP_ROAD,CAMP_PARK,CAMP_SUPPLY,CAMP_ENTRY,legacyCampRoad,LEGACY_CAMP_SUPPLY,LEGACY_CAMP_ENTRY} from './camp-layout.js';
 import {climateAt} from './environment.js';
 import {airportGate} from './regional-detail.js';
                                       
@@ -6,7 +6,7 @@ import {roadPaths,samplePath,       } from './regional-destinations.js';
                                                                               
                                                                                           
                                                                                                                                                                                                                     
-                                                                                                                                                                                       
+                                                                                                                                                                                                      
 const length=(p     )=>p.slice(1).reduce((s,b,i)=>s+Math.hypot(b.x-p[i] .x,b.z-p[i] .z),0);
 function legacyRoutes(entry       ,gate=0,detour=false,modern=false)               {const roads=roadPaths(entry);roads.camp=[{x:4.5,z:entry},{x:4.5,z:entry-4.5},{x:4.5,z:-4},{x:11,z:-7},{x:17,z:-7},{x:18,z:-9}];return [
  {id:'airport',path:[{x:-8,z:-1},...roads.airport.slice().reverse(),{x:2,z:entry+1.7},{x:.7,z:entry+1.7}],speed:.55,length:1.65,width:.63},
@@ -23,14 +23,14 @@ export const pathFor=(r             ,leg    ,lane=false)=>{const p=leg?r.path.sl
  // Shared fork approach is identical for the main road and bypass, so a driver
  // can switch intentions before reaching the fork without changing its position.
  if(['camp','camp-supply'].includes(r.id)){const i=leg?p.length-2:1,j=leg?i+1:i-1,a=p[j] ,b=p[i] ,dx=leg?a.x-b.x:b.x-a.x,dz=leg?a.z-b.z:b.z-a.z,n=Math.hypot(dx,dz)||1;out[i]={x:b.x+dz/n*.57,z:b.z-dx/n*.57}}return out};
-export function compactRoutes(entry       ,smooth=true)               {const path=CAMP_ROAD(entry),a={x:6.8,z:entry-2.0},b={x:12.5,z:entry-3.5};return [
+export function compactRoutes(entry       ,smooth=true,scene=true)               {const path=scene?CAMP_ROAD(entry):legacyCampRoad(entry),supply=scene?CAMP_SUPPLY:LEGACY_CAMP_SUPPLY,entrance=scene?CAMP_ENTRY:LEGACY_CAMP_ENTRY,a={x:6.8,z:entry-2.0},b={x:12.5,z:entry-3.5};return [
 {id:'camp',path:smooth?roundedRoad([a,...path.slice(1)],.42):[a,...path.slice(1)],speed:.30,length:1.35,width:.60},
-{id:'camp-supply',path:smooth?roundedRoad([b,...path.slice(1,-1),{x:CAMP_ENTRY.x+.6,z:CAMP_SUPPLY.z},CAMP_SUPPLY],.42):[b,...path.slice(1,-1),{x:CAMP_ENTRY.x+.6,z:CAMP_SUPPLY.z},CAMP_SUPPLY],speed:.25,length:1.4,width:.62}]}
-const routeFor=(entry       ,m         ,t             )=> (m.compact?compactRoutes(entry,m.smoothRoads===true):legacyRoutes(entry,m.tugGate??0,t.detour??false,t.lane??false)).find(r=>r.id===t.id) ;
+{id:'camp-supply',path:smooth?roundedRoad([b,...path.slice(1,-1),{x:entrance.x+.6,z:supply.z},supply],.42):[b,...path.slice(1,-1),{x:entrance.x+.6,z:supply.z},supply],speed:.25,length:1.4,width:.62}]}
+const routeFor=(entry       ,m         ,t             )=> (m.compact?compactRoutes(entry,m.smoothRoads===true,m.scene189===true):legacyRoutes(entry,m.tugGate??0,t.detour??false,t.lane??false)).find(r=>r.id===t.id) ;
 
 export function tripPose(r             ,t             ,fraction=1){const path=pathFor(r,t.leg,t.lane),len=length(path),p=t.previous+(t.progress-t.previous)*Math.max(0,Math.min(1,fraction));return {...samplePath(path,len? p/len:0),moving:t.moving,id:t.id,length:r.length,width:r.width}}
 const supplyTrip=(clock       )             =>({id:'camp-supply',leg:0,progress:0,previous:0,due:clock+150,moving:false,waited:0,trips:0,lane:true});
-export function createMobility(clock       ,compact=false)         {if(compact)return {compact:true,smoothRoads:true,vehicles:[{...supplyTrip(clock),lane:false},{id:'camp',leg:0,progress:0,previous:0,due:clock+32,moving:false,waited:0,trips:0,lane:false}],blocked:0,completed:0};return {vehicles:[supplyTrip(clock),{id:'airport',leg:0,progress:0,previous:0,due:clock+218,moving:false,waited:0,trips:0},{id:'camp',leg:0,progress:0,previous:0,due:clock+32,moving:false,waited:0,trips:0,lane:true},{id:'halloween',leg:0,progress:0,previous:0,due:clock+95,moving:false,waited:0,trips:0},{id:'ground-tug',leg:0,progress:0,previous:0,due:clock+158,moving:false,waited:0,trips:0}],blocked:0,completed:0}}
+export function createMobility(clock       ,compact=false)         {if(compact)return {compact:true,smoothRoads:true,scene189:true,vehicles:[{...supplyTrip(clock),lane:false},{id:'camp',leg:0,progress:0,previous:0,due:clock+32,moving:false,waited:0,trips:0,lane:false}],blocked:0,completed:0};return {vehicles:[supplyTrip(clock),{id:'airport',leg:0,progress:0,previous:0,due:clock+218,moving:false,waited:0,trips:0},{id:'camp',leg:0,progress:0,previous:0,due:clock+32,moving:false,waited:0,trips:0,lane:true},{id:'halloween',leg:0,progress:0,previous:0,due:clock+95,moving:false,waited:0,trips:0},{id:'ground-tug',leg:0,progress:0,previous:0,due:clock+158,moving:false,waited:0,trips:0}],blocked:0,completed:0}}
                                                          
 function discs(b     ){const radius=b.width*.5,half=Math.max(0,b.length*.5-radius);return [-half,0,half].map(k=>({x:b.x+Math.sin(b.heading)*k,z:b.z+Math.cos(b.heading)*k,radius}))}
 export function bodiesOverlap(a     ,b     ){const axis=(q     )=>[{x:Math.sin(q.heading),z:Math.cos(q.heading)},{x:Math.cos(q.heading),z:-Math.sin(q.heading)}],aa=axis(a),bb=axis(b),dot=(p   ,q   )=>p.x*q.x+p.z*q.z;const delta={x:b.x-a.x,z:b.z-a.z};return [...aa,...bb].every(v=>Math.abs(dot(delta,v))<Math.abs(dot(aa[0] ,v))*(a.length/2+.055)+Math.abs(dot(aa[1] ,v))*(a.width/2+.055)+Math.abs(dot(bb[0] ,v))*(b.length/2+.055)+Math.abs(dot(bb[1] ,v))*(b.width/2+.055))}

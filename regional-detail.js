@@ -1,4 +1,4 @@
-import {CAMP_FIRE,CAMP_PICNIC,CAMP_DOCK,CAMP_FISH,CAMP_KAYAK,CAMP_SWIM,campPoint} from './camp-layout.js';
+import {CAMP_FIRE,CAMP_PICNIC,CAMP_DOCK,CAMP_FISH,CAMP_KAYAK,CAMP_SWIM,scenePoint} from './camp-layout.js';
 /** Shared authoritative geometry for regional actors and their rendered equipment. */
                                                    
 export const GATES=[{label:'A',z:-10},{label:'B',z:-13.4}]         ;
@@ -22,7 +22,7 @@ export const CAMP_ACTIVITIES=[
  {id:'cook',label:'Campfire cooking',point:CAMP_FIRE,approach:CAMP_PICNIC,duration:32,action:'cook'},
  {id:'fish',label:'Fishing from dock',point:CAMP_FISH,approach:CAMP_DOCK,duration:44,action:'fish'},
  {id:'kayak',label:'Kayaking',point:CAMP_KAYAK,approach:CAMP_DOCK,duration:42,action:'paddle'},
- {id:'swim',label:'Lake swimming',point:CAMP_SWIM,approach:campPoint(-184,405),duration:32,action:'swim'},
+ {id:'swim',label:'Lake swimming',point:CAMP_SWIM,approach:scenePoint(25.8,21),duration:32,action:'swim'},
  {id:'picnic',label:'Picnic',point:CAMP_PICNIC,approach:CAMP_PICNIC,duration:30,action:'eat'},
 ]         ;
                                                             
