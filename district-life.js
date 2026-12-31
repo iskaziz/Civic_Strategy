@@ -8,7 +8,7 @@ export function residentErrand(w      ,c        ){
  // Preserve the opening tutorial routine; after the first charter the district becomes less synchronous.
  return !!(d&&(w.advanced.founding?.stage??0)>=1&&n&&!c.employer&&c.activity==='home'&&!c.path.length&&!c.ateToday&&n.hunger>=55&&t===20+Math.floor(livingNoise(w.seed+Number(c.id.slice(1))*31+Math.floor(w.tick/48)*73)*10));
 }
-export function parkCapacity(w      ,id       ){const tiles=w.advanced.district?.parks?.[id]??[];return Math.min(12,Math.max(2,tiles.filter(t=>t.kind==='bench').length*2+tiles.filter(t=>t.kind==='path').length+2))}
+export function parkCapacity(w      ,id       ){const tiles=w.advanced.district?.parks?.[id]??[];return Math.min(12,Math.max(2,tiles.filter(t=>t.kind==='bench'||t.kind==='picnic').length*2+tiles.filter(t=>t.kind==='path').length+2))}
 export function parkOccupancy(w      ,id       ){return Object.values(w.advanced.district?.leisure??{}).filter(x=>x===id).length}
 export function isDistrictRival(w      ,b         ){return b.name.startsWith('Rival ')&&!b.retired&&w.plots.some(p=>p.id===b.plot&&p.owner==='independent')}
 /** Every decision uses existing business accounts and real sales; spending remains in Engine procurement. */
@@ -40,7 +40,7 @@ export function facadeStyle(p     ){const n=Number(p.id.slice(1))||0;return ['he
 export function entranceRotation(p     ){return p.door.y>=p.y+4?0:p.door.x>=p.x+4?1:p.door.y<p.y?2:3}
 
 export function facadeValid(w      ){const d=w.advanced.district,f=d?.facades;if(f===undefined)return true;return !!f&&typeof f==='object'&&!Array.isArray(f)&&Object.entries(f).every(([id,style])=>FACADES.includes(style)&&d.active.includes(id)&&w.plots.some(p=>p.id===id&&p.kind!=='vacant'))}
-export function parkSeat(w      ,citizen       ,plot       ){const d=w.advanced.district,tiles=d?.parks?.[plot]??[],ids=Object.entries(d?.leisure??{}).filter(([,id])=>id===plot).map(([id])=>id).sort(),index=ids.indexOf(citizen);if(index<0)return null;const benches=tiles.filter(t=>t.kind==='bench');if(index<benches.length*2){const t=benches[Math.floor(index/2)] ;return {x:t.x,y:t.y,offset:index%2?0.11:-0.11,seated:true}}const paths=tiles.filter(t=>t.kind==='path');if(paths.length){const t=paths[(index-benches.length*2)%paths.length] ;return {x:t.x,y:t.y,offset:0,seated:false}}return null}
+export function parkSeat(w      ,citizen       ,plot       ){const d=w.advanced.district,tiles=d?.parks?.[plot]??[],ids=Object.entries(d?.leisure??{}).filter(([,id])=>id===plot).map(([id])=>id).sort(),index=ids.indexOf(citizen);if(index<0)return null;const benches=tiles.filter(t=>t.kind==='bench'||t.kind==='picnic');if(index<benches.length*2){const t=benches[Math.floor(index/2)] ;return {x:t.x,y:t.y,offset:t.kind==='picnic'?0:index%2?0.11:-0.11,seated:true,...(t.kind==='picnic'?{offsetZ:index%2?.19:-.19,heading:index%2?Math.PI:0}:{})}}const paths=tiles.filter(t=>t.kind==='path');if(paths.length){const t=paths[(index-benches.length*2)%paths.length] ;return {x:t.x,y:t.y,offset:0,seated:false}}return null}
 /** Task-specific authored pose curves for the original procedural characters. */
 export function taskPose(task       ,phase       ,side       ){const p=phase+side*.55,s=Math.sin(p),c=Math.cos(p);
  switch(task){

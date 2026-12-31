@@ -5,7 +5,7 @@ import {livingSky,livingNoise} from './living.js';
 import {busLeg} from './production.js';
 import {route} from './navigation.js';
 import {transfer} from './ledger.js';
-export const PARK_ASSETS={tree:{name:'Tree',cost:6000},bench:{name:'Bench',cost:8000},flowers:{name:'Flowers',cost:4000},path:{name:'Paving',cost:1800},fountain:{name:'Fountain',cost:18000}}         ;
+export const PARK_ASSETS={tree:{name:'Tree',cost:6000},bench:{name:'Bench',cost:8000},flowers:{name:'Flowers',cost:4000},path:{name:'Paving',cost:1800},fountain:{name:'Fountain',cost:18000},hedge:{name:'Garden hedge',cost:4500},picnic:{name:'Picnic table',cost:12000},lamp:{name:'Park lantern',cost:6500}}         ;
                                                
                                                         
                                                                                                                                    

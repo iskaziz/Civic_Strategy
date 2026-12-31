@@ -1,98 +1,82 @@
+import {roundedRoad,CAMP_SCALE,CAMP_CENTRE,CAMP_Y,campPoint,campHeight,campInside,CAMP_ROAD,CAMP_PARK,CAMP_SUPPLY,CAMP_RECEPTION,CAMP_HUB,CAMP_BRIDGE,CAMP_JUNCTION,CAMP_FIRE,CAMP_PICNIC,CAMP_DOCK,CAMP_FISH,CAMP_KAYAK,CAMP_SWIM,CAMP_WALK,CAMP_PITCH_LOCATIONS,pitchWalk,publicLoop} from './camp-layout.js';
+import {compactRoutes} from './regional-mobility.js';
 import {airportGate,homeLayout,activitySpec,lakeActivityPoint} from './regional-detail.js';
 import {operationPeople,bagPoses} from './regional-operations.js';
 import {mobilityPoses,vehicleRoutes,CROSSINGS} from './regional-mobility.js';
 import * as T from 'three';
-import {kitModel,skeletalModel,modelRevision} from './models.js';
+import {regionalVehicleModel,kitModel,skeletalModel,modelRevision} from './models.js';
 import {          } from './types.js';
 import {                  scenicPoint,scenicHeight,regionalTerrain} from './scenery.js';
 import {terrainHeight} from './landscape.js';
 import {REGIONAL,roadPaths,regionalRoadDistance,regionalPeople,townCamper,flightPose,regionalCar,        HALLOWEEN_HOMES,samplePath,regionalClock,FLIGHT_PERIOD} from './regional-destinations.js';
 const mat=(color       )=>new T.MeshStandardMaterial({color,roughness:.84});
-const asphalt=mat(0x505b5e),concrete=mat(0xbcb9a8),dirt=mat(0xb7a17a),lawn=mat(0x72994d),white=mat(0xeee8d9);
-export function regionalGround(land             ,x       ,z       ){return regionalTerrain(scenicHeight(land,x,z,terrainHeight(x,z,land.bounds,land.seed)),{x:0,y:land.bounds.minz+4},x,z)}
+const lakeClock={value:0},lakeRain={value:0};
+/** Original water geometry, with procedural world-space surface detail (no replacement terrain). */
+function animateLake(m                       ){m.roughness=.38;m.onBeforeCompile=s=>{s.uniforms.lakeClock=lakeClock;s.uniforms.lakeRain=lakeRain;s.vertexShader="varying vec2 lakeXZ;\n"+s.vertexShader.replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nlakeXZ=(modelMatrix*vec4(transformed,1.0)).xz;");s.fragmentShader="uniform float lakeClock;uniform float lakeRain;varying vec2 lakeXZ;\n"+s.fragmentShader.replace("#include <tonemapping_fragment>",`float wave=sin(lakeXZ.x*12.0+lakeXZ.y*9.0+lakeClock*1.7)*sin(lakeXZ.y*17.0-lakeClock*1.2);float glint=smoothstep(.72,.99,wave);float ring=sin(length(fract(lakeXZ*2.0)-.5)*38.0-lakeClock*6.0);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.065,.30,.39),.19)+vec3(.15,.24,.23)*glint*.27+vec3(.055)*lakeRain*smoothstep(.86,1.0,ring);\n#include <tonemapping_fragment>`)};m.customProgramCacheKey=()=>"civic-camp-water-184"}
+const asphalt=mat(0x505b5e),concrete=mat(0xbcb9a8),dirt=mat(0x92734e),lawn=mat(0x72994d),white=mat(0xeee8d9);
+// Fine-grained tonal variation follows world coordinates on both road surfaces and paths.
+dirt.onBeforeCompile=s=>{s.vertexShader="varying vec2 roadXZ;\n"+s.vertexShader.replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nroadXZ=(modelMatrix*vec4(transformed,1.0)).xz;");s.fragmentShader="varying vec2 roadXZ;\n"+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+float grain=fract(sin(dot(floor(roadXZ*83.0),vec2(12.9898,78.233)))*43758.5453);
+float roadPatch=sin(roadXZ.x*2.7+roadXZ.y*2.4)*sin(roadXZ.y*4.7-roadXZ.x);
+diffuseColor.rgb*=.94+.12*grain+.055*roadPatch;
+`)};dirt.customProgramCacheKey=()=>"civic-dirt184";
+export function regionalGround(land             ,x       ,z       ){return (Math.abs(x-CAMP_BRIDGE.x)<.55&&Math.abs(z-CAMP_BRIDGE.z)<.34?.79:campHeight(x,z))??regionalTerrain(scenicHeight(land,x,z,terrainHeight(x,z,land.bounds,land.seed)),{x:0,y:land.bounds.minz+4},x,z)}
 function slab(g        ,x       ,y       ,z       ,w       ,h       ,d       ,m           ){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
 function place(g        ,land             ,id       ,x       ,z       ,scale=.34,yaw=0,y        ){const o=kitModel(id,scale);if(!o)return; o.position.set(x,y??regionalGround(land,x,z),z);o.rotation.y=yaw;g.add(o);return o}
 const pf=(prefix       ,key       )=>'pf'+prefix+'_'+key.replaceAll('-','_');
 function ribbon(g        ,land             ,path     ,width       ,material           ,offset=.055){const pos         =[],indices         =[];const length=path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i] .x,p.z-path[i] .z),0),n=Math.ceil(length*4);for(let i=0;i<=n;i++){const a=samplePath(path,i/n),b=samplePath(path,Math.min(1,(i+.25)/n)),c=samplePath(path,Math.max(0,(i-.25)/n)),heading=Math.atan2(b.x-c.x,b.z-c.z);for(const side of [-1,1]){const x=a.x+Math.cos(heading)*width/2*side,z=a.z-Math.sin(heading)*width/2*side;pos.push(x,regionalGround(land,x,z)+offset,z)}if(i<n){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2)}}const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setIndex(indices);geom.computeVertexNormals();const o=new T.Mesh(geom,material);o.material.side=T.DoubleSide;o.receiveShadow=true;g.add(o)}
-export function regionalScene(target        ,land             ,turn       ,hollowCutaway=false){const g=new T.Group(),o=scenicPoint(0,0,turn);g.position.set(o.x,0,o.z);g.rotation.y=-turn*Math.PI/2;target.add(g);
- const entry=land.bounds.minz+4.5,paths=roadPaths(entry);
- for(const [name,path] of Object.entries(paths)){ribbon(g,land,path,2.95,concrete,.045);ribbon(g,land,path,2.42,name==='camp'?dirt:asphalt,.065);const n=65;for(let i=1;i<n;i+=3){const p=samplePath(path,i/n);const mark=slab(g,p.x,regionalGround(land,p.x,p.z)+.077,p.z,.035,.016,.34,white);mark.rotation.y=p.heading}}
- const bypass=vehicleRoutes(entry,0,true,true).find(r=>r.id==='camp') .path;ribbon(g,land,bypass,2.95,concrete,.043);ribbon(g,land,bypass,2.42,dirt,.064);
- for(const p of CROSSINGS)for(let i=-2;i<=2;i++)slab(g,p.x+i*.23,regionalGround(land,p.x,p.z)+.091,p.z,.11,.014,.78,white);
- for(const r of vehicleRoutes(entry,0,false,true).filter(r=>r.id!=='ground-tug')){const start=r.path[0] ,end=r.path.at(-1) ;ribbon(g,land,r.path.slice(0,2),1.55,asphalt,.065);ribbon(g,land,r.path.slice(-2),1.55,asphalt,.065);for(const p of [start,end])slab(g,p.x,regionalGround(land,p.x,p.z)+.045,p.z,2.0,.08,1.9,asphalt)}
- // Regional terminal and operating apron assembly, with service vehicles and airport infrastructure.
- const a=(key       ,x       ,z       ,s=.34,r=0,y        )=>place(g,land,pf('Airport',key),x,z,s,r,y);
- slab(g,-24,.015,-11,4.7,.08,28,asphalt);for(let i=0;i<17;i++)for(let j=-1;j<=1;j++)a('runway-tile',-24+j*1.6,-24+i*1.6,.4,0,.06);
- for(let i=0;i<17;i++){slab(g,-24,.103,-24+i*1.6,.10,.014,.74,white);for(const side of [-1,1])a('runway-edge-light-run',-24+side*2.23,-24+i*1.6,.36,0,.065)}
- for(let i=0;i<8;i++){slab(g,-25.45+i*.41,.112,-23.1,.24,.013,1.25,white);slab(g,-25.45+i*.41,.112,1.1,.24,.013,1.25,white)}
- slab(g,-19.5,.02,-3,9.5,.09,2.8,asphalt);slab(g,-15,.02,-10,5.8,.09,13,concrete);for(let i=0;i<7;i++)for(let j=0;j<3;j++)a('apron-tile',-17+j*1.6,-15+i*1.6,.4,0,.075);
- for(let i=0;i<7;i++)slab(g,-15,.13,-15+i*1.6,.06,.012,.8,white);
- slab(g,-9.7,.065,-10,4.5,.13,9.4,mat(0xd1d3ca));
- // Open-sided observation cutaway. Keep the passenger circulation lanes unobstructed.
- slab(g,-7.45,.35,-10,.12,.56,9.4,mat(0x9caea9));slab(g,-11.95,.35,-14.35,.12,.56,.65,mat(0x9caea9));slab(g,-11.95,.35,-11.8,.12,.56,1.9,mat(0x9caea9));slab(g,-11.95,.35,-7.15,.12,.56,3.7,mat(0x9caea9));
- slab(g,-9.7,.35,-14.65,4.55,.56,.12,mat(0x9caea9));slab(g,-10.7,.35,-5.35,2.1,.56,.12,mat(0x9caea9));
- for(let i=0;i<6;i++)slab(g,-11.92,.82,-14.3+i*1.7,.10,1.3,.10,mat(0x67787b));
- a('check-in-desk-run',-8.75,-7.15,.24,Math.PI);a('queue-stanchion-run',-8.6,-6.25,.22,0);
- a('security-body-scanner',-9.6,-8.72,.23);a('x-ray-conveyor',-10.55,-8.65,.25);
- a('gate-boarding-desk',-11.4,-10.3,.24);a('gate-boarding-desk',-11.4,-13.65,.24);a('gate-seating-row',-9.1,-13.6,.22,Math.PI/2);a('jet-bridge',-12.15,-13.4,.22,-Math.PI/2);a('gate-seating-row',-10.1,-10.8,.25,Math.PI/2);
- a('baggage-reclaim-carousel',-10.65,-12.4,.22);a('departures-board',-9.3,-5.9,.24);
- a('self-check-in-kiosk',-7.9,-6.2,.24);
- a('jet-bridge',-12.15,-10,.22,-Math.PI/2);a('control-tower',-7,-16.5,.19);a('maintenance-hangar',-12,-21.1,.155);a('airport-beacon',-6.5,-19,.26);a('windsock',-20.7,-18,.34);a('fire-station',-8,-1.9,.20);a('fuel-farm-tank',-18.7,-18.4,.30);a('cargo-shed',-18,-21,.22);
- a('baggage-cart',-13,-6.2,.34);a('belt-loader',-14,-12.1,.3);a('ground-power-unit',-13,-13.4,.34);a('catering-truck',-17.4,-6.9,.31);a('arff-truck',-8.5,-2.1,.30);a('wheel-chock',-13.6,-10.4,.35);a('apron-floodlight-mast',-12.3,-15.8,.22);a('taxiway-sign',-21.5,-4.7,.35);a('taxi-rank-sign',-8,0,.35);a('drop-off-bollard-run',-7.2,-1,.32);a('kerb-canopy-run',-8.7,-5.3,.32);a('passenger-luggage-trolley',-10.5,-4.7,.34);a('apron-bus',-9.1,-3.4,.28,0);
- // Woodland campground, raised tent pitches, waterfront and winding footpaths.
- const c=(key       ,x       ,z       ,s=.35,r=0,y        )=>place(g,land,pf('Camp',key),x,z,s,r,y);
- const lake=new T.Mesh(new T.CircleGeometry(1,80),new T.MeshStandardMaterial({color:0x368c9d,roughness:.30,metalness:.12,transparent:true,opacity:.94}));lake.rotation.x=-Math.PI/2;lake.scale.set(5.55,4.36,1);lake.position.set(25,-.10,-14);lake.receiveShadow=true;g.add(lake);
- const walks=[[{x:18,z:-9},{x:19,z:-10},{x:19,z:-14},{x:15,z:-15}],[{x:19,z:-10},{x:21.4,z:-9.3},{x:24,z:-9.2}],[{x:19,z:-10},{x:19.8,z:-12.6}]];for(const p of walks)ribbon(g,land,p,.63,dirt,.05);
- c('hip-roof-ranger-station',17,-8.7,.37,Math.PI);c('timber-wash-house',14.6,-9.1,.34,Math.PI/2);c('porch-log-cabin',14.8,-16.9,.39);c('a-frame-cabin',17.6,-17.7,.40);
- for(const [i,x,z] of [[0,15,-12.4],[1,17,-12.4],[2,14,-14.1],[3,17,-14.4]]){c(i%2?'canvas-ridge-tent':'dome-tent',x ,z ,.38,Math.PI/2);c('pitch-marker-post',x -.7,z +.75,.35);c('camping-lantern',x +.7,z +.65,.36)}
- c('stone-ring-campfire',19.7,-12.4,.38);c('campfire-cooking-grate',19.7,-12.4,.35);for(let i=0;i<4;i++)c('split-log-bench',19.7+Math.cos(i*Math.PI/2)*1.0,-12.4+Math.sin(i*Math.PI/2)*1.0,.35,i*Math.PI/2);
- c('camp-kitchen-table',16.5,-10.5,.37);c('heavy-timber-picnic-table',20.6,-10,.40);c('bear-proof-food-locker',15.5,-10.4,.38);c('camp-notice-board',18.2,-9,.34);c('trailhead-sign',18.6,-8.5,.34);c('self-registration-post',17.4,-8.1,.36);c('pop-top-camper-van',15.3,-7.4,.35,Math.PI/2);c('rv-travel-trailer',11.8,-10.9,.35);c('cordwood-pile',13.4,-16.2,.4);c('hammock-on-posts',18,-19,.35);c('lakeside-swing-tree',25,-19.3,.43);c('splay-leg-lookout-tower',14,-20.1,.30);
- for(let i=0;i<4;i++)c('lake-dock-run',24,-10.2-i*.63,.33,0,-.055);c('life-jacket-post',23.3,-9.5,.34);c('canoe-rack',21.6,-10.15,.35);c('boat-launch-ramp',27,-9.8,.35,Math.PI,-.08);c('swim-raft',27.1,-14.3,.35,0,-.1);
- for(let i=0;i<30;i++){const angle=i*2.39996,rad=8.4+(i%4)*.9,x=22+Math.cos(angle)*rad,z=-13+Math.sin(angle)*rad;if(regionalRoadDistance(x,z,entry)<1.4||x<20&&z>-18&&z<-7)continue;c('campground-pine-stand',x,z,.29+(i%3)*.025,angle)}
- for(let i=0;i<17;i++){const angle=i*2.39996,x=25+Math.cos(angle)*5.25,z=-14+Math.sin(angle)*4.12;if(z>-11.3&&x>22&&x<28)continue;c(i%2?'reed-bed':'lake-pebbles',x,z,.31,angle,-.05)}
- // Off-the-beaten-path hamlet: existing residences, market and forest boundary.
- const h=(key       ,x       ,z       ,s=.35,r=0,y        )=>place(g,land,pf('Halloween',key),x,z,s,r,y);
- ribbon(g,land,[{x:-22,z:45},{x:-12,z:45},{x:-9,z:42}],1.65,asphalt);ribbon(g,land,[{x:-15,z:36},{x:-15,z:45},{x:-15,z:52}],1.4,asphalt);
- for(const [i,home] of HALLOWEEN_HOMES.entries()){const y=regionalGround(land,home.x,home.z);slab(g,home.x,y+.01,home.z,4.7,.06,4.8,lawn);if(!hollowCutaway)h('haunted-victorian-house',home.x,home.z,.34,0,y+.05);else hollowInterior(g,home,y+.06,i);ribbon(g,land,[{x:home.x,z:home.z+1.9},{x:-15,z:home.z+2.0}],.55,dirt);
- for(let j=0;j<4;j++)h('jack-o-lantern',home.x+(j<2?-1.78+j*.42:1.28+(j-2)*.42),home.z+2.2,.34);if(!hollowCutaway)h('halloween-string-light-run',home.x,home.z+2.1,.35,0,y+.76);h('yard-scarecrow',home.x+2.2,home.z+.8,.34);h('potted-mums',home.x-1.9,home.z+1.7,.4);h(i%2?'giant-yard-spider':'giant-yard-skeleton',home.x+1.7,home.z+1.7,.29)}
- h('pumpkin-farm-stand',-13.3,43.0,.43);h('pumpkin-bin',-12.4,42.4,.37);h('apple-bobbing-tub',-13.1,42,.38);h('straw-bale',-14.1,43,.4);h('pumpkin-gourd-display',-12.4,43.8,.36);h('hayride-wagon',-11.2,44.1,.33);h('vintage-hearse',-17,45.9,.35,Math.PI/2);h('painted-arrow-sign',-10.6,43,.35);
- h('cemetery-arched-gate',-22.9,47,.38);for(let i=0;i<4;i++){h('cemetery-fieldstone-wall-run',-23.8,47.1+i*.8,.33,Math.PI/2);h('carved-headstone',-25.2,47.6+i*.9,.32)}h('family-mausoleum',-25.5,51,.33);h('cemetery-lantern-post',-23.6,47,.35);
- for(let i=0;i<65;i++){const angle=i*2.39996,rad=7.7+(i%5)*.85,x=-15+Math.cos(angle)*rad,z=45+Math.sin(angle)*rad;if(regionalRoadDistance(x,z,entry)<1.5||Math.abs(x+15)<1.5||Math.abs(z-45)<1.3||x<-23&&z>46&&z<53)continue;place(g,land,i%4===0?pf('Halloween','twisted-dead-oak'):pf('Camp','campground-pine-stand'),x,z,.31+(i%3)*.02,angle)}
- for(let i=0;i<12;i++)h('paper-bag-luminaria',-22+i*.85,46.05,.38);
-}
-function hollowInterior(g        ,home   ,y       ,index       ){
- const x=home.x,z=home.z,wood=mat(0x906346),wall=mat(index%2?0xded0aa:0xd4d8cf),trim=mat(0x593e33),fabric=mat(index%2?0x698877:0x8a687a);
- const put=(dx       ,dy       ,dz       ,w       ,h       ,d       ,m           )=>slab(g,x+dx,y+dy,z+dz,w,h,d,m);
- put(0,.025,0,3.85,.10,3.85,mat(0xc2a17c));for(let i=-4;i<=4;i++)put(i*.42,.079,0,.015,.01,3.74,wood);
- // Back and side walls, low front wall segments and a central doorway; same footprint as the exterior.
- put(0,.69,-1.87,3.85,1.36,.14,wall);for(const sign of [-1,1]){put(sign*1.85,.46,0,.14,.88,3.85,wall);put(sign*1.15,.27,1.86,1.34,.5,.14,wall);put(sign*1.85,.91,0,.18,.07,3.85,trim)}
- put(0,.12,1.86,.82,.06,.24,wood);put(0,.25,-.90,.14,.46,1.75,wall);
- // Twin bedrooms, individual mattresses, pillows and covers; hall is kept clear.
- for(const side of [-1,1]){put(side*1.12,.18,-1.09,.72,.24,1.28,wood);put(side*1.12,.34,-1.09,.68,.14,1.24,mat(0xe7ddc7));put(side*1.12,.43,-1.50,.52,.09,.28,mat(0xf4efe1));put(side*1.12,.43,-.88,.67,.06,.77,fabric);put(side*1.62,.36,-.49,.29,.57,.43,wood)}
- // Kitchen/dining, fridge, two chairs and a small sofa beside the hall.
- put(-1.45,.39,.34,.58,.68,1.20,wood);put(-1.45,.77,.31,.62,.07,1.25,mat(0xd1d3c7));put(-1.45,.81,.10,.36,.035,.36,mat(0x7b929a));put(1.48,.55,.17,.52,.99,.50,mat(0xe3e4d8));put(0,.48,.66,.62,.08,.72,wood);
- for(const side of [-1,1]){put(side*.58,.23,.69,.37,.08,.42,wood);put(side*.75,.39,.69,.09,.40,.42,wood);put(side*.78,.22,1.14,.45,.16,.40,fabric)}
- put(0,.084,.96,.94,.012,.66,mat(0xb68a65));put(1.46,.45,-.75,.35,.50,.42,wood);
+export function regionalScene(target        ,land             ,turn       ,_hollowCutaway=false){
+ const g=new T.Group(),origin=scenicPoint(0,0,turn);g.position.set(origin.x,0,origin.z);g.rotation.y=-turn*Math.PI/2;target.add(g);
+ const entry=land.bounds.minz+4.5,road=CAMP_ROAD(entry);
+ // Original vendor terrain, including coloured ground, shore, creek, beaches and water.
+ const terrain=kitModel('pfCamp_terrain',CAMP_SCALE);if(terrain){terrain.position.set(CAMP_CENTRE.x,CAMP_Y,CAMP_CENTRE.z);terrain.traverse(o=>{if(o instanceof T.Mesh){o.receiveShadow=true;o.castShadow=false;if(o.name==='water'&&o.material instanceof T.MeshStandardMaterial){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1;animateLake(o.material);}}});g.add(terrain)}
+ const c=(key       ,x       ,z       ,s=CAMP_SCALE,r=0,y        )=>{const p=campPoint(x,z);return place(g,land,pf('Camp',key),p.x,p.z,s,r,y)};
+ const at=(key       ,p   ,s=CAMP_SCALE,r=0,y        )=>place(g,land,pf('Camp',key),p.x,p.z,s,r,y);
+ // Continuous junction with the district access road; dirt lane follows the land.
+ ribbon(g,land,roundedRoad(road,.42),1.80,dirt,.10);const loop=publicLoop(entry);ribbon(g,land,loop,2.55,concrete,.055);ribbon(g,land,loop,2.05,asphalt,.078);for(let i=1;i<36;i++){const p=samplePath(loop,i/36),mark=slab(g,p.x,regionalGround(land,p.x,p.z)+.088,p.z,.045,.012,.38,white);mark.rotation.y=p.heading}for(const r of compactRoutes(entry,false))ribbon(g,land,r.path.slice(0,2),1.45,dirt,.088);ribbon(g,land,compactRoutes(entry,false)[1] .path.slice(-3),1.75,dirt,.085);
+ for(const path of [CAMP_WALK,[CAMP_JUNCTION,CAMP_PICNIC,CAMP_DOCK],...CAMP_PITCH_LOCATIONS.map(p=>pitchWalk(p))])ribbon(g,land,path,.43,dirt,.055);
+ // Reception and parking on the western arrival glade; creek crossing into the camping terraces.
+ c('hip-roof-ranger-station',-228,380,.26,Math.PI);c('timber-wash-house',-221,397,.26,Math.PI);
+ c('camp-notice-board',-231,390,.28,Math.PI/2);c('self-registration-post',-227,391,.26);c('trailhead-sign',-236,387,.26,Math.PI/2);
+ c('creek-footbridge',-210,388,.35,0,.72);
+ c('rv-travel-trailer',-234,395,.26,Math.PI/2);c('teardrop-trailer',-232,382,.26,Math.PI/2);
+ // Authentic surveyed pads recorded by the terrain's own metadata; cabins and canvas tents sit on level ground.
+ const buildings=[[-197,394,'dome-tent'],[-175,394,'canvas-ridge-tent'],[-190,372,'canvas-wall-tent'],[-210,364,'canvas-ridge-tent'],[-196,385,'porch-log-cabin'],[-178,385,'a-frame-cabin']]         ;
+ for(const [i,[x,z,key]] of buildings.entries()){c(key,x,z,.26,Math.PI);const p=CAMP_PITCH_LOCATIONS[i] ;at('pitch-marker-post',{x:p.x-.43,z:p.z},.26);at('camping-lantern',{x:p.x+.43,z:p.z},.26);if(i<4)c('folding-camp-chair',x+2.5,z+1,.26,Math.PI/2)}
+ c('splay-leg-lookout-tower',-194,358,.26);c('amphitheatre-bench-row',-195,351,.26);
+ c('stone-ring-campfire',-186,400,.30);c('campfire-cooking-grate',-186,400,.30);
+ for(let i=0;i<4;i++)c('split-log-bench',-186+Math.cos(i*Math.PI/2)*3.1,400+Math.sin(i*Math.PI/2)*3.1,.30,i*Math.PI/2+Math.PI/2);
+ c('heavy-timber-picnic-table',-198,400,.30);c('camp-kitchen-table',-201,398,.30);c('bear-proof-food-locker',-201,396,.26);c('cordwood-pile',-201,382,.26);c('camp-cooler',-197,398,.30);c('camp-water-jug',-200,398,.28);
+ c('hammock-on-posts',-203,379,.29);c('lakeside-swing-tree',-165,394,.28);
+ // Boardwalk, dock and equipment arranged along the actual waterline.
+ c('canoe-rack',-175,402,.28);c('life-jacket-post',-178,404,.28);c('boat-launch-ramp',-169,403,.26,Math.PI);
+ for(let i=0;i<3;i++)c('lake-dock-run',-176,406+i*2,.26,Math.PI/2,.18);
+ c('swim-raft',-185,419,.26,0,.04);c('lake-rowing-skiff',-169,412,.26,0,.02);c('camp-canoe',-171,408,.26,Math.PI/2,.08);
+ // Woodland follows the actual elevated land, leaving pads, access and beachfront clear.
+ const excluded=[...buildings.map(p=>campPoint(p[0],p[1])),campPoint(-228,380),campPoint(-221,397),campPoint(-194,358),CAMP_FIRE,CAMP_PICNIC,CAMP_DOCK,CAMP_RECEPTION,CAMP_SUPPLY];
+ const trails=[road,CAMP_WALK,[CAMP_JUNCTION,CAMP_PICNIC,CAMP_DOCK],...CAMP_PITCH_LOCATIONS.map(p=>pitchWalk(p))];
+ const dist=(p   ,a   ,b   )=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/Math.max(.001,dx*dx+dz*dz)));return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz)};
+ const planted     =[];for(let i=0;i<350;i++){const x=-240+((Math.sin(i*71.15+5)*43758.54)%1+1)%1*94,z=335+((Math.sin(i*18.7+19)*37451.73)%1+1)%1*84,p=campPoint(x,z),y=campHeight(p.x,p.z);if(y===undefined||y<.48||excluded.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.45)||trails.some(path=>path.slice(1).some((q,j)=>dist(p,path[j] ,q)<.78))||planted.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<.85))continue;planted.push(p);at('campground-pine-stand',p,.28+(i%3)*.045,i*2.39)}
+ for(let i=0;i<65;i++){const x=-216+i*.9,z=404+Math.sin(i*.4)*3,p=campPoint(x,z),h=campHeight(p.x,p.z);if(h!==undefined&&h>=-.06&&h<.32&&Math.abs(x+176)>4&&Math.abs(x+169)>3)c(i%2?'reed-bed':'lake-pebbles',x,z,.26,i*2.4)}
 }
 export class RegionalAnimation{
  root=new T.Group();revision=-1;rigs=new Map                                                      ();props=new Map                ();last=0;
  reset(){for(const rig of this.rigs.values())rig.dispose();this.rigs.clear();this.props.clear();this.root.clear()}
- update(w      ,land             ,turn       ,clock       ,time       ,motion        ,wet        ,daylight       ,hollowCutaway=false){if(modelRevision!==this.revision){this.reset();this.revision=modelRevision}const delta=motion?Math.min(.12,Math.max(0,time-this.last)):0;this.last=time;const p=scenicPoint(0,0,turn);this.root.position.set(p.x,0,p.z);this.root.rotation.y=-turn*Math.PI/2;
- const set=(key       ,id       ,s       ,x       ,z       ,y       ,yaw       ,pitch=0)=>{let g=this.props.get(key);if(!g){const m=kitModel(id,s);if(!m)return;g=new T.Group();g.add(m);this.props.set(key,g);this.root.add(g)}g.position.set(x,y,z);if(g.userData.framed&&motion){const d=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y));g.rotation.y+=d*Math.min(1,delta*7)}else g.rotation.y=yaw;g.userData.framed=true;g.children[0] .rotation.x=-pitch;return g};
- const ops=w.advanced.district?.regional?.operations,frac=Math.max(0,Math.min(1,clock-(w.advanced.district?.routines?.seconds??0)+1));const f=flightPose(ops?ops.airport.previous+(ops.airport.time-ops.airport.previous)*frac:clock,ops?.airport.details?.gate??0);const airplane=set('flight',pf('Airport','regional-turboprop'),.23,f.x,f.z,f.y,f.heading,f.pitch);if(airplane){airplane.traverse(o=>{if(/^prop-[lr]$/i.test(o.name))o.rotation.z=f.moving?clock*12:0});airplane.visible=true}
- if(ops){for(const v of mobilityPoses(w,frac)){const name=v.id;set(name==='ground-tug'?'ground-tug':'car-'+name,name==='airport'?pf('Airport','crew-minivan'):name==='camp-supply'?pf('Airport','catering-truck'):name==='camp'?pf('Camp','pop-top-camper-van'):name==='ground-tug'?pf('Airport','pushback-tug'):pf('Airport','landside-car'),name==='ground-tug'?.33:.34,v.x,v.z,regionalGround(land,v.x,v.z)+.07,v.heading)}}
- else{for(const r of vehicleRoutes(land.bounds.minz+4.5,0,false,true)){const p=r.path[0] ;set(r.id==='ground-tug'?'ground-tug':'car-'+r.id,r.id==='airport'?pf('Airport','crew-minivan'):r.id==='camp-supply'?pf('Airport','catering-truck'):r.id==='camp'?pf('Camp','pop-top-camper-van'):r.id==='ground-tug'?pf('Airport','pushback-tug'):pf('Airport','landside-car'),.34,p.x,p.z,regionalGround(land,p.x,p.z)+.07,0)}}
- // Physical baggage markers are driven by the actual checked/loaded/claimed bag states.
- const activeBags=ops?bagPoses(ops,mobilityPoses(w,frac).find(v=>v.id==='ground-tug')):[];for(const [id,obj] of this.props)if(id.startsWith('bag:')){obj.visible=false;if(!activeBags.some(b=>'bag:'+b.id===id)){obj.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();if(o.material instanceof T.Material)o.material.dispose()}});this.root.remove(obj);this.props.delete(id)}}
- for(const b of activeBags){const id='bag:'+b.id;let g=this.props.get(id);if(!g){g=new T.Group();slab(g,0,.14,0,.18,.28,.12,mat(0x546d88));slab(g,0,.31,0,.09,.03,.045,mat(0x252e31));this.props.set(id,g);this.root.add(g)}g.position.set(b.x,regionalGround(land,b.x,b.z)+b.y,b.z);g.visible=true}
- const kayaker=ops?[...ops.camp.externalGuests,...ops.hollow.residents].find(a=>a.experience?.phase==='active'&&a.experience.kind==='kayak'):undefined;const boat=kayaker?.experience?lakeActivityPoint(kayaker.experience,ops .clock):{x:24.4,z:-10.2,heading:Math.PI};set('canoe',pf('Camp','camp-canoe'),.37,23.2,-10.4,-.04,Math.PI);set('kayak',pf('Camp','lake-kayak'),.35,boat.x,boat.z,-.06+.008*Math.sin(clock*2),boat.heading);
- for(const [key,g] of this.props)if(key.startsWith('gear:'))g.visible=false;const visitors=ops?[...operationPeople(ops,frac),...regionalPeople(clock,wet,land.bounds.minz+4.5).filter(p=>p.id==='camp-0'||p.id==='camp-1'),{id:'airport-desk',model:'pfAirport_check_in_agent',x:-8.75,z:-7.48,heading:0,moving:false,action:'interact-right'},{id:'airport-security',model:'pfAirport_security_officer',x:-9.65,z:-8.95,heading:0,moving:false,action:'interact-right'},{id:'airport-gate',model:'pfAirport_ground_marshaller',x:-11.55,z:airportGate(ops.airport.details?.gate??0).z-.5,heading:1.57,moving:false,action:'interact-right'},{id:'airport-baggage',model:'pfAirport_baggage_handler',x:-12.8,z:-9.6,heading:1.57,moving:false,action:ops.airport.time>=157&&ops.airport.time<230?'interact-right':'idle'}]:regionalPeople(clock,wet,land.bounds.minz+4.5),camper=townCamper(w,clock);if(camper)visitors.push(camper);for(const [id,rig] of this.rigs){rig.root.visible=visitors.some(p=>p.id===id);if(!rig.root.visible&&(id.startsWith('in-')||id.startsWith('out-')||id.startsWith('visitor-'))){rig.dispose();this.root.remove(rig.root);this.rigs.delete(id)}}for(const person of visitors){let rig=this.rigs.get(person.id);if(!rig){const m=skeletalModel(person.model);if(!m)continue;rig=m;this.rigs.set(person.id,rig);this.root.add(rig.root)}const home=person.home!==undefined?HALLOWEEN_HOMES[person.home]:undefined,inHouse=home&&Math.abs(person.x-home.x)<1.82&&Math.abs(person.z-home.z)<1.80;
- rig.root.visible=!inHouse||hollowCutaway;const sleeping=person.action==='sleep'&&!person.moving,swim=person.experience==='swim',paddle=person.experience==='kayak';const y=inHouse?regionalGround(land,home .x,home .z)+.12:regionalGround(land,person.x,person.z)+.03+(person.altitude??0);
- rig.root.position.set(person.x,swim?-.12:paddle?-.02:sleeping?y+.37:y,person.z);rig.root.rotation.order='YXZ';rig.root.rotation.x=sleeping?Math.PI/2:swim?Math.PI/2-.1:0;const angle=Math.atan2(Math.sin(person.heading-rig.root.rotation.y),Math.cos(person.heading-rig.root.rotation.y));rig.root.rotation.y+=angle*(motion?Math.min(1,delta*8):1);rig.step(person.boarding!==undefined&&person.moving?'board':person.moving?'walk':person.experience==='kayak'?'sit':person.action,delta,undefined,false,person.boarding??0,person.action);
+ update(w      ,land             ,turn       ,clock       ,time       ,motion        ,wet        ,daylight       ,hollowCutaway=false){lakeClock.value=time;lakeRain.value=wet?1:0;if(modelRevision!==this.revision){this.reset();this.revision=modelRevision}const delta=motion?Math.min(.12,Math.max(0,time-this.last)):0;this.last=time;const p=scenicPoint(0,0,turn);this.root.position.set(p.x,0,p.z);this.root.rotation.y=-turn*Math.PI/2;
+ const set=(key       ,id       ,s       ,x       ,z       ,y       ,yaw       ,pitch=0)=>{let g=this.props.get(key);if(!g){const m=key.startsWith("car-")?regionalVehicleModel(id,true):kitModel(id,s);if(!m)return;g=new T.Group();g.add(m);this.props.set(key,g);this.root.add(g)}g.position.set(x,y,z);if(g.userData.framed&&motion){const d=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y));g.rotation.y+=d*Math.min(1,delta*7)}else g.rotation.y=yaw;g.userData.framed=true;g.children[0] .rotation.x=-pitch;return g};
+ const ops=w.advanced.district?.regional?.operations,frac=Math.max(0,Math.min(1,clock-(w.advanced.district?.routines?.seconds??0)+1));
+ const vehicles=ops?.compact?mobilityPoses(w,frac):compactRoutes(land.bounds.minz+4.5).map(r=>({...r.path[0] ,id:r.id,heading:0}));
+ for(const v of vehicles)set('car-'+v.id,v.id==='camp-supply'?'pfDelivery':pf('Camp','pop-top-camper-van'),v.id==='camp-supply'?.29:.30,v.x,v.z,regionalGround(land,v.x,v.z)+.04,v.heading);
+ const kayaker=ops?.camp.externalGuests.find(a=>a.experience?.phase==='active'&&a.experience.kind==='kayak'),boat=kayaker?.experience?lakeActivityPoint(kayaker.experience,ops .clock):{...CAMP_KAYAK,heading:Math.PI};set('kayak',pf('Camp','lake-kayak'),.30,boat.x,boat.z,.04+.008*Math.sin(clock*2),boat.heading);
+ for(const [key,g] of this.props)if(key.startsWith('gear:'))g.visible=false;
+ const patrol=[CAMP_RECEPTION,CAMP_HUB,CAMP_BRIDGE,CAMP_JUNCTION,CAMP_PICNIC,CAMP_JUNCTION,CAMP_BRIDGE,CAMP_HUB,CAMP_RECEPTION],period=220,t=(clock%period)/period,pose=samplePath(patrol,t);
+ const visitors                                                      =[{id:'camp-ranger',model:'pfCamp_park_ranger',...pose,moving:true,action:'walk'},...(ops?.compact?operationPeople(ops,frac):[])],camper=townCamper(w,clock);if(camper)visitors.push(camper);for(const [id,rig] of this.rigs){rig.root.visible=visitors.some(p=>p.id===id);if(!rig.root.visible&&(id.startsWith('in-')||id.startsWith('out-')||id.startsWith('visitor-'))){rig.dispose();this.root.remove(rig.root);this.rigs.delete(id)}}for(const person of visitors){let rig=this.rigs.get(person.id);if(!rig){const m=skeletalModel(person.model);if(!m)continue;rig=m;this.rigs.set(person.id,rig);this.root.add(rig.root)}const inHouse=false;
+ rig.root.visible=true;const sleeping=person.action==='sleep'&&!person.moving,swim=person.experience==='swim',paddle=person.experience==='kayak';const y=regionalGround(land,person.x,person.z)+.03+(person.altitude??0);
+ rig.root.position.set(person.x,swim?.01:paddle?.12:sleeping?y+.37:y,person.z);rig.root.rotation.order='YXZ';rig.root.rotation.x=sleeping?Math.PI/2:swim?Math.PI/2-.1:0;const angle=Math.atan2(Math.sin(person.heading-rig.root.rotation.y),Math.cos(person.heading-rig.root.rotation.y));rig.root.rotation.y+=angle*(motion?Math.min(1,delta*8):1);rig.step(person.boarding!==undefined&&person.moving?'board':person.moving?'walk':person.experience==='kayak'?'sit':person.action,delta,undefined,false,person.boarding??0,person.action);
  if(person.experience==='fish'||person.experience==='kayak'){const key='gear:'+person.id+':'+person.experience;let gear=this.props.get(key);if(!gear){gear=new T.Group();this.root.add(gear);this.props.set(key,gear);const pole=slab(gear,0,.0,.0,.036,.036,person.experience==='fish'?1.0:.78,mat(0x7c542c));if(person.experience==='kayak')for(const z of [-.47,.47])slab(gear,0,0,z,.18,.045,.24,mat(0xccad5d));else slab(gear,0,-.15,-.52,.009,.33,.009,mat(0xc1c7c2))}gear.visible=rig.root.visible;gear.position.set(person.x+.11,person.experience==='kayak'?.24:y+.36,person.z);gear.rotation.y=person.heading+(person.experience==='kayak'?Math.PI/2:0);gear.rotation.z=Math.sin(clock*2.9)*.38;gear.rotation.x=person.experience==='fish'?-.25+Math.sin(clock*.9)*.11:0}}
  for(const [key,g] of this.props)if(key.startsWith('gear:')&&!g.visible){g.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();if(o.material instanceof T.Material)o.material.dispose()}});this.root.remove(g);this.props.delete(key)}
- // Animated fire glows, runway approach lights and pumpkin luminaries share the day/night cycle.
- let fx=this.props.get('fx');if(!fx){fx=new T.Group();this.root.add(fx);this.props.set('fx',fx);for(let i=0;i<4;i++){const fire=new T.Mesh(new T.ConeGeometry(.08,.30,7),new T.MeshBasicMaterial({color:i%2?0xffa32a:0xffe07b}));fire.position.set(19.7+(i-1.5)*.07,regionalGround(land,19.7,-12.4)+.19,-12.4);fx.add(fire)}for(let i=0;i<12;i++){const light=new T.Mesh(new T.SphereGeometry(.045,6,4),new T.MeshBasicMaterial({color:0xffca68}));light.position.set(-22+i*.85,regionalGround(land,-22+i*.85,46.05)+.17,46.05);fx.add(light)}for(let i=0;i<17;i++)for(const side of [-1,1]){const light=new T.Mesh(new T.SphereGeometry(.043,5,4),new T.MeshBasicMaterial({color:0xdaf3ff}));light.position.set(-24+side*2.23,.15,-24+i*1.6);fx.add(light)}}
+ // Fire colours and lanterns respond to live weather/time.
+ let fx=this.props.get('fx');if(!fx){fx=new T.Group();this.root.add(fx);this.props.set('fx',fx);for(let i=0;i<4;i++){const fire=new T.Mesh(new T.ConeGeometry(.055,.23,7),new T.MeshBasicMaterial({color:i%2?0xffa32a:0xffe07b}));fire.position.set(CAMP_FIRE.x+(i-1.5)*.06,regionalGround(land,CAMP_FIRE.x,CAMP_FIRE.z)+.18,CAMP_FIRE.z);fx.add(fire)}for(const p of CAMP_PITCH_LOCATIONS){const light=new T.Mesh(new T.SphereGeometry(.035,6,4),new T.MeshBasicMaterial({color:0xffca68}));light.position.set(p.x+.43,regionalGround(land,p.x,p.z)+.12,p.z);fx.add(light)}}
  fx.children.forEach((o,i)=>{o.visible=i<4?!wet:daylight<.55||wet;if(i<4)o.scale.y=.75+.3*Math.sin(clock*6+i*2)});
  }
 }

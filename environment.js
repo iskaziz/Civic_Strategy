@@ -10,7 +10,7 @@ export function climateAt(seed       ,tick       ){
  const wind=Math.min(1,(sky.weather==='Storm'?.95:sky.weather==='Rain'?.65:sky.weather==='Cloudy'?.35:.18)+livingNoise(seed+day*29)*.2);
  return {season,dayInSeason:day%14+1,temperature:temp,wind,wet:sky.wet>0,weather:sky.weather};
 }
-export function gardenRelevant(w      ,id       ){const d=w.advanced.district;return !!(d?.landscape?.[id]?.some(x=>x==='tree'||x==='flowers')||d?.parks?.[id]?.some(x=>x.kind==='tree'||x.kind==='flowers'))}
+export function gardenRelevant(w      ,id       ){const d=w.advanced.district;return !!(d?.landscape?.[id]?.some(x=>x==='tree'||x==='flowers')||d?.parks?.[id]?.some(x=>x.kind==='tree'||x.kind==='flowers'||x.kind==='hedge'))}
 export function gardenCondition(w      ,id       )                {return w.advanced.district?.gardens?.[id]??{health:100,moisture:65,lastCare:0}}
 export function gardenTick(w      ){
  const d=w.advanced.district;if(!d)return;

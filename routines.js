@@ -7,6 +7,7 @@ import {activityManufacture} from './flow.js';
 import {districtDoorCell} from './district.js';
 import {interiorPath,wallKey} from './living.js';
 import {includesRoomCell,needsFor} from './production.js';
+import {routineTemperament} from "./character.js";
                                                                                                         
                                                                                                                                                                                                                                                                                                                                                                                                                                               
                                                                                                                                          
@@ -46,10 +47,10 @@ function validCell(i             ,p      ){return includesRoomCell(i,p.x,p.y)&&!
 function connected(i             ,a      ,b      ){const k=wallKey(a,b);return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1&&(!(i.walls??[]).includes(k)||(i.doors??[]).includes(k))}
 function validRoutine(i             ,r        ){if(!validCell(i,r.pos)||!r.path.every((p,j)=>validCell(i,p)&&connected(i,j?r.path[j-1] :r.pos,p)))return false;if(!r.item)return true;const end=r.path.at(-1)??r.pos;return i.items.some(q=>same(q,r.item )&&q.kind===r.kind)&&connected(i,end,r.item)}
 export function pruneRoutines(w      ){const d=w.advanced.district,s=d?.routines;if(!d||!s)return;for(const [id,r] of Object.entries(s.people)){const c=w.citizens.find(c=>c.id===id),ctx=c&&context(w,c);if(c&&r.exiting){const i=roomAt(w,r.plot,floorOf(r));if(i&&validRoutine(i,r))continue;delete s.people[id];continue}if(!ctx||ctx.p.id!==r.plot||ctx.role!==r.role){delete s.people[id];continue}const i=roomAt(w,r.plot,floorOf(r));if(!i){delete s.people[id];continue}if(!validRoutine(i,r)){if(!validCell(i,r.pos)){delete s.people[id];continue}r.path=[];delete r.stairTo;delete r.stairSeconds;r.task='idle';r.remaining=0;r.ready=false;delete r.serviceStage;delete r.item;delete r.kind}}}
-function preferred(w      ,c        ,r        ,b                   )           {const n=needsFor(w,c.id),hour=w.tick%48;
+function preferred(w      ,c        ,r        ,b                   )           {const n=needsFor(w,c.id),hour=w.tick%48,temper=routineTemperament(c.id);
  if(r.role==='customer')return ['counter','register'];
- if(r.role==='resident'){if(r.task==='sleep'&&r.completed>0&&n.energy>=35)return ['wardrobe','sink','table','sofa','bed'];if(hour<12||hour>=44||n.energy<35)return ['bed','sofa','seat','table','wardrobe'];if(n.hunger>55)return ['table','fridge','kitchen'];return ['sofa','seat','table','sink','wardrobe','bed']}
- const breakDue=n.energy<45||n.comfort<35||r.completed>0&&r.completed%4===0&&r.task!=='sit'&&r.task!=='eat';
+ if(r.role==='resident'){if(r.task==='sleep'&&r.completed>0&&n.energy>=35)return ['wardrobe','sink','table','sofa','bed'];if(hour<12||hour>=44||n.energy<temper.restThreshold)return ['bed','sofa','seat','table','wardrobe'];if(n.hunger>temper.hungerThreshold)return ['table','fridge','kitchen'];return [temper.leisure,temper.leisure==='sofa'?'seat':'sofa','table','sink','wardrobe','bed']}
+ const breakDue=n.energy<45||n.comfort<35||r.completed>0&&r.completed%temper.breakEvery===0&&r.task!=='sit'&&r.task!=='eat';
  const list           =b?.sector==='food'?['kitchen','counter','sink','fridge']:b?.sector==='retail'?['shelf','counter','register','storage']:['machine','counter','storage'];
  const offset=(r.completed+Number(c.id.slice(1)))%list.length;const demand=Object.values(w.advanced.district .queue).some(q=>q.firm===b?.id);const batch=b&&currentRecipe(b)?b.specialtyOps?.batch:undefined,station                   =b&&currentRecipe(b)?!batch?'sink':batch.stage==='prepared'?'kitchen':'counter':undefined;return [...(demand?['counter','register']              :[]),...(station?[station]:[]),...(breakDue?['seat','sofa','table']              :[]),...list.slice(offset),...list.slice(0,offset)];
 }
