@@ -1,3 +1,4 @@
+import {airportAdmission,airportParty,recordAirportAdmission} from './regional-destinations.js';
                                            
 import {housingCapacity,developmentLevel} from './development.js';
 import {roadSet,route} from './navigation.js';
@@ -27,14 +28,15 @@ const surnames=['Hale','Tan','Rahman','Rivera','Lim','Patel','Brooks','Chen','Sa
 export function advanceResidential(w      )        {
  const d=w.advanced.district,n=d?.network,clock=d?.routines?.seconds??0;
  if(!n||!clock||clock%30!==0||w.citizens.length>598||w.ledger.balances.external <55000)return false;
- const candidates=w.plots.filter(p=>p.kind==='housing'&&p.owner==='player'&&d.active.includes(p.id)&&!d.projects[p.id]).map(p=>({p,...residentialOccupancy(w,p),profile:residentialProfile(w,p)})).filter(q=>q.households<q.capacity&&clock%(q.households===0?90:q.profile.interval)===0).sort((a,b)=>a.households/a.capacity-b.households/b.capacity||b.profile.desirability-a.profile.desirability||a.p.id.localeCompare(b.p.id));
+ const airReady=airportAdmission(w),reserveFirstAir=(d.regional?.airHouseholds??0)===0;
+ const candidates=w.plots.filter(p=>p.kind==='housing'&&p.owner==='player'&&d.active.includes(p.id)&&!d.projects[p.id]).map(p=>({p,...residentialOccupancy(w,p),profile:residentialProfile(w,p)})).filter(q=>q.households<q.capacity&&(airReady||clock%(q.households===0?90:q.profile.interval)===0)&&(!reserveFirstAir||q.households!==1||airReady)).sort((a,b)=>a.households/a.capacity-b.households/b.capacity||b.profile.desirability-a.profile.desirability||a.p.id.localeCompare(b.p.id));
  const roads=roadSet(w.roads);for(const {p,profile} of candidates){
  const path=route(roads,n.entry,p.door);if(!path.length)continue;
  const hId='H'+(Math.max(0,...w.households.map(h=>Number(h.id.slice(1))))+1),acct='wallet:'+hId;
  account(w.ledger,acct);transfer(w.ledger,w.tick,'external',acct,55000,'residential migrant savings');
- const members         =[],next=Math.max(0,...w.citizens.map(c=>Number(c.id.slice(1))))+1;
- for(let i=0;i<2;i++){const id='C'+(next+i);members.push(id);w.citizens.push({id,name:given[(next+i*5)%given.length]+' '+surnames[next%surnames.length],household:hId,age:25+i*6,skill:45+i*15,priceSensitivity:1,employer:null,position:{...n.entry},path:path.map(q=>({...q})),target:p.id,activity:'return',worked:0,satisfaction:70,meals:0,missed:0,ateToday:false,retailToday:false})}
- w.households.push({id:hId,home:p.id,members,account:acct,rent:profile.rent});w.advanced.migrants+=2;w.events.push({tick:w.tick,kind:'housing',message:'New household travelling to '+p.id});if(w.events.length>300)w.events.shift();return true;
+ const party=airportParty(w);const members         =[],next=Math.max(0,...w.citizens.map(c=>Number(c.id.slice(1))))+1;
+ for(let i=0;i<2;i++){const id='C'+(next+i);members.push(id);w.citizens.push({id,name:party?.people[i]?.name??given[(next+i*5)%given.length]+' '+surnames[next%surnames.length],household:hId,age:party?.people[i]?.age??25+i*6,skill:party?.people[i]?.skill??45+i*15,priceSensitivity:1,employer:null,position:{...n.entry},path:path.map(q=>({...q})),target:p.id,activity:'return',worked:0,satisfaction:70,meals:0,missed:0,ateToday:false,retailToday:false})}
+ w.households.push({id:hId,home:p.id,members,account:acct,rent:profile.rent});w.advanced.migrants+=2;const byAir=airportAdmission(w);if(byAir)recordAirportAdmission(w,hId);w.events.push({tick:w.tick,kind:'housing',message:(byAir?'Airport arrival: household travelling to ':'New household travelling to ')+p.id});if(w.events.length>300)w.events.shift();return true;
  }return false;
 }
 

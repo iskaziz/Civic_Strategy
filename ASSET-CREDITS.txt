@@ -64,3 +64,5 @@ pfNurse — https://polyfork.dev/asset/hospital-nurse-base
 pfTeacherDesk — https://polyfork.dev/asset/teacher-s-desk-381eeb
 
 Additional Polyfork building GLBs (CC BY 4.0): Street Diner, Supermarket, Hotel, Gabled Field Barn, Light Industrial Shed, Entertainment Building. Sources and SHA-256 hashes: assets/polyfork/manifest.json.
+
+Polyfork – Airport (https://polyfork.dev/kit/airport-43b137), Campground & Lake (https://polyfork.dev/kit/campground-lake-ad32b0), Halloween Night (https://polyfork.dev/kit/halloween-night-46ade4). GLB assets under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Models scaled/placed in original game scenes; per-model provenance and hashes: assets/regional/manifest.json (source archive).

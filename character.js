@@ -18,8 +18,10 @@ export function characterMotion(mode       ,phase       ,side       ){
 export function activityPose(task       ,seconds       ,weight=1)          {
  const phase=seconds*2*Math.PI,beat=Math.sin(phase*.65),slow=Math.sin(phase*.23),out          ={};
  const joint=(key       ,x       ,y=0,z=0)=>{out[key]=[x*weight,y*weight,z*weight]};
- const active=['cook','serve','work','stock','wash','eat','dress','gather','unload','carry','build'].includes(task);
+ const active=['fish','paddle','swim','cook','serve','work','stock','wash','eat','dress','gather','unload','carry','build'].includes(task);
  if(!active&&task!=='sleep'&&task!=='sit')return out;
+ if(task==='fish'){joint('Spine',.12);joint('RightArm',-.65+beat*.13);joint('RightForeArm',-.72);joint('LeftArm',-.38);joint('LeftForeArm',-.43);joint('Head',.12);return out}
+ if(task==='paddle'||task==='swim'){const stroke=Math.sin(phase*.55);joint('Spine',task==='swim'?.20:.13,stroke*.20);for(const [side,sign] of [['Left',-1],['Right',1]]         ){joint(side+'Arm',-.68+sign*stroke*.55,sign*.18,sign*.17);joint(side+'ForeArm',-.57+sign*stroke*.24);if(task==='swim')joint(side+'UpLeg',sign*stroke*.30)}return out}
  if(task==='sleep'){joint('Spine',-.06);joint('Head',.06);return out}
  if(task==='sit'){joint('Spine',.07);joint('Head',-.06);return out}
  const bend=task==='gather'||task==='unload'?.32:task==='build'?.19:task==='wash'||task==='cook'?.14:task==='stock'?-.06:.07;
