@@ -1,15 +1,16 @@
 import * as T from 'three';
+import {restingSuspension,updateSuspension,wheelSteering,               } from './vehicle-dynamics.js';
 import {sampleMotion,damp,clamp,boardingPose,                 } from './motion-direction.js';
                                                
-                                                                                                                                                                                                               
-                                                                                                          
+                                                                                                                                                                                                                                     
+                                                                                                                             
 const states=new WeakMap                  (),axisX=new T.Vector3(1,0,0),axisY=new T.Vector3(0,1,0),axisZ=new T.Vector3(0,0,1);
-function state(root           ){let s=states.get(root);if(s)return s;root.updateWorldMatrix(true,true);const wheels        =[],steers        =[],doors        =[];root.traverse(o=>{const p={node:o,base:o.quaternion.clone()};if(/^wheel-(fl|fr|rl|rr)$/.test(o.name))wheels.push(p);if(/^steer-(fl|fr)$/.test(o.name))steers.push(p);if(/^(door-fr|door-cab-r|door-rear-l|door-rear-r)$/.test(o.name))doors.push(p)});const body=root.children[0],r=wheels[0]?new T.Box3().setFromObject(wheels[0].node).getSize(new T.Vector3()):null;return (states.set(root,s={wheels,steers,doors,roll:0,steer:0,lean:0,pitch:0,body,bodyBase:body?.quaternion.clone(),door:0,cargo:0,radius:r?clamp(r.y/2,.065,.28):.12}),s)}
+function state(root           ){let s=states.get(root);if(s)return s;root.updateWorldMatrix(true,true);const wheels        =[],steers        =[],doors        =[];root.traverse(o=>{const p={node:o,base:o.quaternion.clone()};if(/^wheel-(fl|fr|rl|rr)$/.test(o.name))wheels.push(p);if(/^steer-(fl|fr)$/.test(o.name))steers.push(p);if(/^(door-fr|door-cab-r|door-rear-l|door-rear-r)$/.test(o.name))doors.push(p)});const body=root.children[0],r=wheels[0]?new T.Box3().setFromObject(wheels[0].node).getSize(new T.Vector3()):null;return (states.set(root,s={wheels,steers,doors,roll:0,steer:0,lean:0,pitch:0,body,bodyBase:body?.quaternion.clone(),door:0,cargo:0,radius:r?clamp(r.y/2,.065,.28):.12,suspension:restingSuspension()}),s)}
 /** Grade from front/rear contact samples; bound to the road vehicle's usable articulation. */
 export function roadGrade(front       ,rear       ,wheelbase       ){return clamp(Math.atan2(front-rear,Math.max(.1,wheelbase)),-.24,.24)}
 export function vehicleSignals(speed       ,previousSpeed       ,turnRate       ,clock       ,conditions                  ={}){
- const lights=(conditions.daylight??1)<.42||!!conditions.wet,active=conditions.active??true,brake=active&&(previousSpeed-speed>.035||speed<.045),pulse=Math.floor(clock*2.2)%2===0;
- return {lights,brake,left:active&&turnRate>.25&&pulse,right:active&&turnRate<-.25&&pulse}
+ const lights=(conditions.daylight??1)<.42||!!conditions.wet,active=conditions.active??true,brake=active&&(previousSpeed-speed>.035||speed<.045),pulse=Math.floor(clock*2.2)%2===0,turn=conditions.turnIntent||turnRate;
+ return {lights,brake,left:active&&turn>.25&&pulse,right:active&&turn<-.25&&pulse}
 }
 /** Independent materials keep brakes/indicators on one car from illuminating every other car. */
 export function installVehicleLamps(root        ,forward     =-1){
@@ -27,9 +28,9 @@ export function animateVehicle(root           ,time       ,motion        ,passen
  const s=state(root),point=root.getWorldPosition(new T.Vector3());
  const yaw=new T.Euler().setFromQuaternion(root.getWorldQuaternion(new T.Quaternion()),'YXZ').y,previous=s.sample;
  const q=sampleMotion(previous,point,time,yaw,2),dt=previous?clamp(time-previous.time,0,.15):0;s.sample=q;
- if(motion&&dt>0){const forward=conditions.forward??-1,signed=previous?forward*((point.x-previous.point.x)*Math.sin(yaw)+(point.z-previous.point.z)*Math.cos(yaw)):0;s.roll=(s.roll+(signed<0?-1:1)*q.distance/s.radius)%(Math.PI*2);s.steer=damp(s.steer,clamp(-q.turnRate*.19,-.42,.42),dt,9);s.lean=damp(s.lean,clamp(q.turnRate*q.speed*.045,-.07,.07),dt,7);s.pitch=damp(s.pitch,clamp(-(conditions.grade??0)+(q.speed-(previous?.speed??0))*.09,-.26,.26),dt,6)}
+ if(motion&&dt>0){const forward=conditions.forward??-1,signed=previous?forward*((point.x-previous.point.x)*Math.sin(yaw)+(point.z-previous.point.z)*Math.cos(yaw)):0;s.roll=(s.roll+(signed<0?-1:1)*q.distance/s.radius)%(Math.PI*2);s.steer=damp(s.steer,clamp(-q.turnRate*.19,-.42,.42),dt,9);if(q.reset)s.suspension=restingSuspension();updateSuspension(s.suspension,dt,q.speed,clamp((q.speed-(previous?.speed??0))/Math.max(.015,dt),-3,3),q.turnRate,conditions.grade);s.lean=s.suspension.roll;s.pitch=s.suspension.pitch}
  for(const p of s.wheels)p.node.quaternion.copy(p.base).multiply(new T.Quaternion().setFromAxisAngle(axisX,s.roll));
- for(const p of s.steers)p.node.quaternion.copy(p.base).multiply(new T.Quaternion().setFromAxisAngle(axisY,s.steer));
+ for(const p of s.steers)p.node.quaternion.copy(p.base).multiply(new T.Quaternion().setFromAxisAngle(axisY,wheelSteering(s.steer,p.node.name.endsWith('l')?-1:1)));
  if(s.body&&s.bodyBase)s.body.quaternion.copy(s.bodyBase).multiply(new T.Quaternion().setFromAxisAngle(axisX,s.pitch)).multiply(new T.Quaternion().setFromAxisAngle(axisZ,s.lean));
  const target=passenger?boardingPose(passenger.phase,passenger.exit).door:0;s.door=motion&&dt>0?damp(s.door,target,dt,15):target;
  s.cargo=motion&&dt>0?damp(s.cargo,loading?1:0,dt,5):previous?s.cargo:loading?1:0;

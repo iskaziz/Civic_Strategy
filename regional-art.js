@@ -23,12 +23,12 @@ function animateLake(m                       ){
  s.vertexShader="varying vec3 lakeWorld;\n"+s.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvec4 lakePos=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nlakePos=instanceMatrix*lakePos;\n#endif\nlakeWorld=(modelMatrix*lakePos).xyz;");
  s.fragmentShader="uniform float lakeClock,lakeRain,lakeReflect,lakeDay,reflectionEnabled;uniform vec3 lakeSky;uniform sampler2D reflectionMap;uniform mat4 reflectionMatrix;varying vec3 lakeWorld;\n"+s.fragmentShader.replace("#include <tonemapping_fragment>",`
  vec2 p=lakeWorld.xz;float w1=sin(p.x*1.75+p.y*.83-lakeClock*.48),w2=sin(p.y*2.13-p.x*.67+lakeClock*.40);
- vec3 base=mix(vec3(.032,.17,.24),vec3(.085,.31,.34),.45+.15*w1+.12*w2)*(.16+.84*lakeDay);
- vec2 local=fract(p*2.3)-.5;float age=fract(lakeClock*.85+fract(sin(dot(floor(p*2.3),vec2(127.1,311.7)))*43758.5453));float ring=(1.0-smoothstep(.008,.055,abs(length(local)-age*.7)))*(1.0-age);float aa=1.0-smoothstep(.045,.20,length(fwidth(p)));base+=ring*lakeRain*.055*aa;
+ vec3 base=mix(vec3(.019,.14,.26),vec3(.055,.32,.37),.45+.15*w1+.12*w2)*(.16+.84*lakeDay);
+ vec2 local=fract(p*2.3)-.5;float age=fract(lakeClock*.85+fract(sin(dot(floor(p*2.3),vec2(127.1,311.7)))*43758.5453));float ring=(1.0-smoothstep(.008,.055,abs(length(local)-age*.7)))*(1.0-age);float aa=1.0-smoothstep(.045,.20,length(fwidth(p)));base+=ring*lakeRain*.055*aa;float rip=pow(max(0.0,sin(p.x*7.1+p.y*4.3-lakeClock*.9)*cos(p.y*9.2-p.x*2.4+lakeClock*.7)),18.0);base+=rip*.035*aa*lakeDay;
  vec4 rp=reflectionMatrix*vec4(lakeWorld.x,-.05,lakeWorld.z,1.0);vec2 uv=rp.xy/rp.w+vec2(w1,w2)*.005;float valid=step(.005,uv.x)*step(.005,uv.y)*step(uv.x,.995)*step(uv.y,.995);
  vec3 reflected=texture2D(reflectionMap,clamp(uv,0.0,1.0)).rgb;
- float flatWater=1.0-smoothstep(.1,.65,abs(lakeWorld.y));base=mix(base,lakeSky,lakeReflect*.37);base=mix(base,reflected,reflectionEnabled*valid*flatWater*.40);gl_FragColor.rgb=base;
- #include <tonemapping_fragment>`);};m.customProgramCacheKey=()=>"civic-camp-water-240";
+ float flatWater=1.0-smoothstep(.1,.65,abs(lakeWorld.y));base=mix(base,lakeSky,lakeReflect*.22);base=mix(base,reflected,reflectionEnabled*valid*flatWater*.23);gl_FragColor.rgb=base;
+ #include <tonemapping_fragment>`);};m.customProgramCacheKey=()=>"civic-camp-water-262";
 }
 const asphalt=mat(0x505b5e),concrete=mat(0xbcb9a8),dirt=mat(0x92734e),lawn=mat(0x72994d),white=mat(0xeee8d9);
 asphalt.userData.wetAsphalt=true;

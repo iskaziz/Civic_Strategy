@@ -1,4 +1,5 @@
 /** Stage F: read-only presentation bindings for real simulation state. */
+import {servicePresentation} from './business-performance.js';
                                            
                                             
                                                          
@@ -11,6 +12,6 @@ export function equipmentScene(w      ,plot       ,level       ,c       ,r      
  const busy=people.some(q=>q.role==='staff'&&['cook','work','stock','serve','wash'].includes(q.task)),served=people.some(q=>q.role==='customer'&&q.serviceStage==='visiting'),domestic=people.some(q=>q.role==='resident'&&['eat','sleep','sit','wash','dress'].includes(q.task));
  const stocked=!!b&&b.stock>0&&['shelf','storage','counter','register','crate'].includes(kind);
  const batch=!!b&&kind==='kitchen'&&!!b.specialtyOps?.batch;
- return {busy,served,domestic,stocked,batch,visible:busy||served||domestic||stocked||batch};
+ const operator=people.find(q=>q.role==='staff'&&['cook','work','stock','serve','wash'].includes(q.task))??people.find(q=>q.role==='customer'&&!!q.serviceStage)??people.find(q=>q.role==='resident');return {busy,served,domestic,stocked,batch,visible:busy||served||domestic||stocked||batch,...servicePresentation(b?.specialty??'housing',kind,operator,b?.specialtyOps?.batch?.stage)};
 }
 export function campPresentation(ops            ){const camp=ops?.camp,actors=[...(camp?.externalGuests??[]),...(camp?.townGuest?[camp.townGuest]:[])];return {pitches:CAMP_PITCH_LOCATIONS.map((_,i)=>camp?.bookings.find(b=>b.pitch===i&&['reserved','occupied','cleaning'].includes(b.stage))?.stage??'available'),fire:actors.some(a=>a.experience?.kind==='cook'&&a.experience.phase==='active'),picnic:actors.some(a=>a.experience?.kind==='picnic'&&a.experience.phase==='active')}}
