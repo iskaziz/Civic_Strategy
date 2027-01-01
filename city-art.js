@@ -124,14 +124,14 @@ function cachedBuilding(c      ,p     ,tier       ){const key=p.id+':'+p.kind+':
  if(!item){const a=document.createElement('canvas');a.width=480;a.height=600;const ctx=a.getContext('2d') ,q=isoProject(p.x+2,p.y+2),left=q.x-2.5,top=q.y-4.6;ctx.setTransform(96,0,0,96,-left*96,-top*96);paintBuilding(ctx,p,tier);item={canvas:a,left,top,width:5,height:6.25};if(silhouetteCache.size>600)silhouetteCache.clear();silhouetteCache.set(key,item)}
  c.drawImage(item.canvas,item.left,item.top,item.width,item.height)
 }
-                                                                                   
+                                                                                                                           
                                           
 /** Movement is interpolated along sampled, real simulation path cells, never an economic simulation. */
 /** The simulation advances each pedestrian once per three activity seconds, offset by identity. */
 export function pedestrianPhase(seconds       ,id       ,fraction       ){const n=Number(id.slice(1))||0;return (((seconds+n)%3+3)%3+Math.max(0,Math.min(1,fraction)))/3}
 export function actorPose(path        ,fraction       ,phase       )          {
  const safe=path.length?path:[{x:0,y:0}],t=Math.max(0,Math.min(1,fraction))*(safe.length-1),i=Math.min(Math.floor(t),Math.max(0,safe.length-2)),p=safe[i] ,q=safe[Math.min(i+1,safe.length-1)] ,f=t-i;
- return {position:{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f},moving:safe.length>1,direction:{x:q.x-p.x,y:q.y-p.y},phase};
+ return {position:{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f},moving:safe.length>1,direction:{x:q.x-p.x,y:q.y-p.y},phase,edge:safe.length>1?{a:p,b:q,fraction:f}:undefined};
 }
 function pedestrian(c      ,citizen        ,pose          ,selected        ){
  const n=Number(citizen.id.slice(1)),x=pose.position.x+.5+(n%4-1.5)*.085,y=pose.position.y+.5+(Math.floor(n/4)%3-1)*.075,q=isoProject(x,y);
