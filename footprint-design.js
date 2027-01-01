@@ -1,4 +1,0 @@
-import {footprintConnected,productionCells} from './production.js';
-import {districtDoorCell} from './district.js';
-export function validDesign(cells         ,rotation       ){return Array.isArray(cells)&&cells.length>=9&&cells.length<=36&&new Set(cells).size===cells.length&&cells.every(k=>productionCells.includes(k))&&footprintConnected(cells,districtDoorCell(rotation))}
-export function designPreset(kind                            ,rotation       ){const cells=productionCells.filter(k=>{const [x,y]=k.split(',').map(Number),a=x ,b=y ;return kind==='full'||kind==='compact'&&a>=1&&a<=4&&b>=2||kind==='l'&&(b>=3||a<=2)||kind==='wide'&&b>=3});const rotate=(k       )=>{let [x,y]=k.split(',').map(Number)                   ;for(let i=0;i<rotation;i++)[x,y]=[y,5-x];return x+','+y};return cells.map(rotate)}
