@@ -1,0 +1,70 @@
+CIVIC LEDGER — STREETS & STORIES, v0.151.0
+
+Kenney (https://kenney.nl): 42 CC0 1.0 GLB models from Nature Kit,
+Furniture Kit, Car Kit, Animated Characters Retro, Mini Characters and
+City Kit (Suburban and Commercial). Sourced via the TGE Assets catalogue
+https://github.com/Hidencod/tge-assets
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Polyfork (https://polyfork.dev): fifteen free mesh files licensed under CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/ — modified in-game through scale,
+placement, rotation, animation and garment/skin vertex-colour adaptation. Original model links:
+- https://polyfork.dev/asset/porch-front-cottage-620c29
+- https://polyfork.dev/asset/corner-shop-and-bakery-d71fb5
+- https://polyfork.dev/asset/weeping-willow-tree-86ff7e
+- https://polyfork.dev/asset/river-reed-cluster-cba87e
+- https://polyfork.dev/asset/pedestrian-footbridge-99a529
+- https://polyfork.dev/asset/cafe-customer-ca7e8e
+- https://polyfork.dev/asset/construction-worker-c1ad8c
+- https://polyfork.dev/asset/suburban-resident-a9db9c
+
+- https://polyfork.dev/asset/barista-505240
+- https://polyfork.dev/asset/shopkeeper-be5547
+- https://polyfork.dev/asset/city-commuter-52a53f
+- https://polyfork.dev/asset/neighborhood-child-8cc5ac
+- https://polyfork.dev/asset/office-worker-d59909
+- https://polyfork.dev/asset/village-mechanic-508a0a
+- https://polyfork.dev/asset/student-in-a-hoodie-7c8223
+
+Three.js: MIT, see THREE-LICENSE.txt.
+All custom geometry, landscape shader, simulation and interface are Civic Ledger original work. Reference screenshots are art-direction benchmarks, not asset sources.
+
+pfHatchback by Polyfork (https://polyfork.dev/asset/small-hatchback-car-7e8ab3), CC BY 4.0; scaled and integrated.
+
+pfDelivery by Polyfork (https://polyfork.dev/asset/box-delivery-truck-4b4d0a), CC BY 4.0; scaled and integrated.
+
+pfDeer by Polyfork (https://polyfork.dev/asset/deer-base), CC BY 4.0; scaled and integrated.
+
+pfDuck by Polyfork (https://polyfork.dev/asset/duck-base), CC BY 4.0; scaled and integrated.
+
+pfRabbit by Polyfork (https://polyfork.dev/asset/rabbit-base), CC BY 4.0; scaled and integrated.
+
+pfFox by Polyfork (https://polyfork.dev/asset/fox-base), CC BY 4.0; scaled and integrated.
+
+pfRanch by Polyfork (https://polyfork.dev/asset/single-storey-ranch-house-3880ea), CC BY 4.0; scaled and integrated.
+
+pfKeeper by Polyfork (https://polyfork.dev/asset/lighthouse-keeper-s-cottage-4f6d33), CC BY 4.0; scaled and integrated.
+
+pfOak by Polyfork (https://polyfork.dev/asset/broadleaf-oak-997c22), CC BY 4.0; scaled and integrated.
+
+pfPine by Polyfork (https://polyfork.dev/asset/tall-pine-tree-ab4108), CC BY 4.0; scaled and integrated.
+
+pfHedge by Polyfork (https://polyfork.dev/asset/hedgerow-run-7ffc62), CC BY 4.0; scaled and integrated.
+
+Polyfork v0.153.0 — Lucas Martinic, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Scaled and placed; original mesh retained.
+pfFarmhouse — https://polyfork.dev/asset/farmhouse-0c3d8a
+pfGlasshouse — https://polyfork.dev/asset/timber-glasshouse-2b700a
+pfSwing — https://polyfork.dev/asset/backyard-swing-set-38637e
+pfSchool — https://polyfork.dev/asset/school-teaching-block-db1772
+pfHospital — https://polyfork.dev/asset/toy-town-hospital-81dd0c
+pfStadium — https://polyfork.dev/asset/players-tunnel-4a210b
+pfReception — https://polyfork.dev/asset/reception-desk-3d6913
+pfGrandstand — https://polyfork.dev/asset/grandstand-seating-run-fc9023
+pfNurse — https://polyfork.dev/asset/hospital-nurse-base
+pfTeacherDesk — https://polyfork.dev/asset/teacher-s-desk-381eeb
+
+Additional Polyfork building GLBs (CC BY 4.0): Street Diner, Supermarket, Hotel, Gabled Field Barn, Light Industrial Shed, Entertainment Building. Sources and SHA-256 hashes: assets/polyfork/manifest.json.
+
+Polyfork – Campground & Lake (https://polyfork.dev/kit/campground-lake-ad32b0). Original individual GLBs and terrain, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Terrain and constituent mesh geometry retained; scaled and assembled into the game. Source URLs and hashes: assets/regional/manifest.json.
+
+Complete assembled Campground & Lake scene: Polyfork, CC BY 4.0; https://polyfork.dev/kit/campground-lake-ad32b0. Original vendor scene geometry retained; live dynamic actors replace posed figures and selected mobile props.
