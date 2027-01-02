@@ -193,3 +193,7 @@
 #hollow-interiors{width:100%;margin:6px 0;padding:7px 9px;min-height:34px;border-radius:8px;color:#18352c;background:#eac88e;font-weight:700}#hollow-interiors[hidden]{display:none}#regional-info small{display:block;margin-top:5px}
 
 .survey-grid,.survey-grid button{touch-action:none;user-select:none;-webkit-user-select:none}
+
+.design-grid{touch-action:none;user-select:none}.design-grid button{touch-action:none}
+
+#district-app.surveying #minimap-frame{display:none!important}

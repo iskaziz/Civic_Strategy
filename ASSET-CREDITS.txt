@@ -68,3 +68,9 @@ Additional Polyfork building GLBs (CC BY 4.0): Street Diner, Supermarket, Hotel,
 Polyfork – Campground & Lake (https://polyfork.dev/kit/campground-lake-ad32b0). Original individual GLBs and terrain, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Terrain and constituent mesh geometry retained; scaled and assembled into the game. Source URLs and hashes: assets/regional/manifest.json.
 
 Complete assembled Campground & Lake scene: Polyfork, CC BY 4.0; https://polyfork.dev/kit/campground-lake-ad32b0. Original vendor scene geometry retained; live dynamic actors replace posed figures and selected mobile props.
+
+CMU captured motion, v0.265:
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Carnegie Mellon University Graphics Lab, subject 35, trials 01 and 02.
+Retargeted, resampled and blended into the existing Polyfork locomotion.
+Original repository BVH conversion credit and full usage terms included in source assets/animation/cmu/READMEFIRST.txt.

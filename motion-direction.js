@@ -20,3 +20,11 @@ export function boardingPose(phase       ,exit        ){const t=clamp(phase),p=e
 export function keepFootPlant(height       ,drift       ,grounded        ){return grounded&&height<.065&&drift<.19}
 /** Actual furniture top/interaction levels, in world units (not a universal hand height). */
 export function interactionHeight(kind       ,task       ){if(task==='eat')return .38;if(task==='gather')return .18;return ({kitchen:.50,counter:.49,register:.52,shelf:.44,storage:.35,machine:.48,sink:.47,fridge:.47,wardrobe:.48,table:.35}                         )[kind]??.34}
+/** Visible ascent on the currently displayed floor, timed by the real stair reservation. */
+export function stairTread(remaining       ,fraction       ,direction       ,rotation       ){
+ const [x,z]=[[0,-1],[-1,0],[0,1],[1,0]][rotation]??[0,-1];
+ const p=clamp((3-remaining+(clamp(fraction)-1))/3),t=direction>0?p:1-p;
+ return {x:x *t*.148,z:z *t*.148,y:t*.22,dx:x *Math.sign(direction),dz:z *Math.sign(direction)}
+}
+/** Release a foot softly before reaching its maximum extension instead of pinning it until snap. */
+export function footLockWeight(gap       ,drift       ){return (1-smooth((gap-.035)/.04))*(1-smooth((drift-.10)/.09))}
